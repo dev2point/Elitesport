@@ -73,12 +73,17 @@ export function addDaysToDateStr(dateStr: string, offsetDays: number): string {
   )}`;
 }
 
+export const VALID_SLOT_MINUTES = [0, 30] as const;
+export type SlotMinute = (typeof VALID_SLOT_MINUTES)[number];
+
 /**
- * Builds the exact UTC Date for a slot in Africa/Porto-Novo (+01:00).
+ * Builds the exact UTC Date for a 60-min or 90-min slot in Africa/Porto-Novo (+01:00).
  */
 export function buildPortoNovoSlotRange(
   dateStr: string,
-  hour: number
+  hour: number,
+  minute: SlotMinute = 0,
+  durationMinutes: 60 | 90 = 60
 ): { startsAt: Date; endsAt: Date } {
   if (!isValidDateStr(dateStr)) {
     throw new RangeError(`Invalid date string: ${dateStr}`);
@@ -86,20 +91,51 @@ export function buildPortoNovoSlotRange(
   if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
     throw new RangeError(`Invalid slot hour: ${hour}`);
   }
+  if (minute !== 0 && minute !== 30) {
+    throw new RangeError(`Invalid slot minute: ${minute}`);
+  }
+  if (durationMinutes !== 60 && durationMinutes !== 90) {
+    throw new RangeError(`Invalid slot duration: ${durationMinutes}`);
+  }
 
-  const startsAt = new Date(`${dateStr}T${pad2(hour)}:00:00+01:00`);
-  const endsAt = new Date(startsAt.getTime() + 60 * 60 * 1000);
+  const startsAt = new Date(
+    `${dateStr}T${pad2(hour)}:${pad2(minute)}:00+01:00`
+  );
+  const endsAt = new Date(startsAt.getTime() + durationMinutes * 60 * 1000);
   return { startsAt, endsAt };
 }
 
-export function formatSlotRangeLabel(hour: number): string {
-  const start = pad2(hour);
-  const end = pad2((hour + 1) % 24);
-  return `${start}h–${end}h`;
+function formatHourMinutePair(
+  startH: number,
+  startM: number,
+  endH: number,
+  endM: number
+): string {
+  if (startM === 0 && endM === 0) {
+    return `${pad2(startH)}h–${pad2(endH)}h`;
+  }
+  return `${pad2(startH)}h${pad2(startM)}–${pad2(endH)}h${pad2(endM)}`;
 }
 
-export function formatSlotShortHour(hour: number): string {
-  return `${pad2(hour)}h`;
+export function formatSlotRangeLabel(
+  hour: number,
+  minute: SlotMinute = 0,
+  durationMinutes: 60 | 90 = 60
+): string {
+  const startTotalMin = hour * 60 + minute;
+  const endTotalMin = (startTotalMin + durationMinutes) % (24 * 60);
+  const startH = Math.floor(startTotalMin / 60);
+  const startM = startTotalMin % 60;
+  const endH = Math.floor(endTotalMin / 60);
+  const endM = endTotalMin % 60;
+  return formatHourMinutePair(startH, startM, endH, endM);
+}
+
+export function formatSlotShortHour(
+  hour: number,
+  minute: SlotMinute = 0
+): string {
+  return minute === 0 ? `${pad2(hour)}h` : `${pad2(hour)}h${pad2(minute)}`;
 }
 
 export function formatDateLongFr(dateStr: string): string {
@@ -140,9 +176,11 @@ export function formatPortoNovoSlotRangeFromDates(
 ): string {
   const startShifted = new Date(startsAt.getTime() + PORTO_NOVO_OFFSET_MS);
   const endShifted = new Date(endsAt.getTime() + PORTO_NOVO_OFFSET_MS);
-  const startH = pad2(startShifted.getUTCHours());
-  const endH = pad2(endShifted.getUTCHours());
-  return `${startH}h–${endH}h`;
+  const startH = startShifted.getUTCHours();
+  const startM = startShifted.getUTCMinutes();
+  const endH = endShifted.getUTCHours();
+  const endM = endShifted.getUTCMinutes();
+  return formatHourMinutePair(startH, startM, endH, endM);
 }
 
 export function formatPortoNovoTimeHHMM(date: Date = new Date()): string {

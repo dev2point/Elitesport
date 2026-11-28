@@ -27,8 +27,13 @@ import type { FeexPayWidgetConfig } from '@/src/lib/feexpay';
 import {
   HOURLY_RATE_FCFA,
   PENDING_HOLD_MINUTES,
+  VALID_BOOKING_DURATIONS,
+  formatDurationLabel,
+  formatDurationShort,
   formatFcfa,
   formatShortFcfa,
+  getDurationPriceFcfa,
+  type BookingDurationMinutes,
 } from '@/src/lib/pricing';
 import type { DayOption } from '@/src/lib/timezone';
 import { FeexPayPaymentWidget } from './FeexPayPaymentWidget';
@@ -36,6 +41,7 @@ import { FeexPayPaymentWidget } from './FeexPayPaymentWidget';
 interface BookingExperienceProps {
   days: DayOption[];
   initialDate: string;
+  initialDuration?: BookingDurationMinutes;
   initialSlots: DaySlot[];
   initialError?: string | null;
   managerWhatsapp: string;
@@ -57,7 +63,7 @@ const PERIOD_GROUPS: readonly PeriodGroup[] = [
   {
     id: 'morning',
     label: 'Matin',
-    rangeLabel: '06h – 11h',
+    rangeLabel: '06h00 – 11h30',
     icon: Sunrise,
     minHour: 6,
     maxHour: 11,
@@ -65,7 +71,7 @@ const PERIOD_GROUPS: readonly PeriodGroup[] = [
   {
     id: 'afternoon',
     label: 'Après-midi',
-    rangeLabel: '12h – 17h',
+    rangeLabel: '12h00 – 17h30',
     icon: Sun,
     minHour: 12,
     maxHour: 17,
@@ -73,7 +79,7 @@ const PERIOD_GROUPS: readonly PeriodGroup[] = [
   {
     id: 'evening',
     label: 'Soirée · Éclairage LED',
-    rangeLabel: '18h – 23h',
+    rangeLabel: '18h00 – 23h30',
     icon: Sunset,
     minHour: 18,
     maxHour: 23,
@@ -81,7 +87,7 @@ const PERIOD_GROUPS: readonly PeriodGroup[] = [
   {
     id: 'night',
     label: 'Nuit',
-    rangeLabel: '00h – 05h',
+    rangeLabel: '00h00 – 05h30',
     icon: Moon,
     minHour: 0,
     maxHour: 5,
@@ -121,13 +127,12 @@ function buildWhatsappHref(
 
   const message = [
     'Bonjour Élite Sport Godomey,',
-    'Je souhaite confirmer ma réservation par paiement intégral :',
+    'Je souhaite confirmer ma réservation par paiement intégral (100 %) :',
     `- Référence : ${booking.reference}`,
     `- Équipe : ${booking.teamName}`,
     `- Date : ${booking.dateLabel}`,
-    `- Créneau : ${booking.timeLabel}`,
-    `- Tarif total : ${formatFcfa(booking.priceFcfa)}`,
-    `- Montant à payer : ${formatFcfa(booking.priceFcfa)}`,
+    `- Créneau : ${booking.timeLabel} (${formatDurationLabel(booking.durationMinutes)})`,
+    `- Montant intégral (100 %) : ${formatFcfa(booking.priceFcfa)}`,
   ].join('\n');
 
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
@@ -148,6 +153,7 @@ function formatCountdown(expiresAtIso: string, nowMs: number): string {
 export function BookingExperience({
   days,
   initialDate,
+  initialDuration = 60,
   initialSlots,
   initialError = null,
   managerWhatsapp,
@@ -157,6 +163,8 @@ export function BookingExperience({
   const isDesktop = useIsDesktopLg();
 
   const [selectedDate, setSelectedDate] = useState<string>(initialDate);
+  const [selectedDuration, setSelectedDuration] =
+    useState<BookingDurationMinutes>(initialDuration);
   const [slots, setSlots] = useState<DaySlot[]>(initialSlots);
   const [loadError, setLoadError] = useState<string | null>(initialError);
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('all');
@@ -187,6 +195,8 @@ export function BookingExperience({
   const activeDay = days.find((d) => d.dateStr === selectedDate) ?? days[0];
   const freeCount = slots.filter((s) => s.state === 'free').length;
   const takenCount = slots.filter((s) => s.state === 'taken').length;
+  const activeRateFcfa = getDurationPriceFcfa(selectedDuration);
+  const activeDurationShort = formatDurationShort(selectedDuration);
 
   function handleSelectDate(dateStr: string) {
     if (dateStr === selectedDate && !loadError) return;
@@ -198,11 +208,36 @@ export function BookingExperience({
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.set('date', dateStr);
+      url.searchParams.set('duration', String(selectedDuration));
       window.history.replaceState(null, '', url.toString());
     }
 
     startDayTransition(async () => {
-      const result = await fetchDaySlotsAction(dateStr);
+      const result = await fetchDaySlotsAction(dateStr, selectedDuration);
+      if (result.ok) {
+        setSlots(result.slots);
+        setLoadError(null);
+      } else {
+        setLoadError(result.error ?? 'Impossible de charger les créneaux.');
+      }
+    });
+  }
+
+  function handleSelectDuration(nextDuration: BookingDurationMinutes) {
+    if (nextDuration === selectedDuration && !loadError) return;
+    setSelectedDuration(nextDuration);
+    setSelectedSlot(null);
+    setFormError(null);
+    setLoadError(null);
+
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('duration', String(nextDuration));
+      window.history.replaceState(null, '', url.toString());
+    }
+
+    startDayTransition(async () => {
+      const result = await fetchDaySlotsAction(selectedDate, nextDuration);
       if (result.ok) {
         setSlots(result.slots);
         setLoadError(null);
@@ -215,7 +250,7 @@ export function BookingExperience({
   function handleRefreshDay() {
     setLoadError(null);
     startDayTransition(async () => {
-      const result = await fetchDaySlotsAction(selectedDate);
+      const result = await fetchDaySlotsAction(selectedDate, selectedDuration);
       if (result.ok) {
         setSlots(result.slots);
         setLoadError(null);
@@ -231,7 +266,13 @@ export function BookingExperience({
     setBookingStatus('pending');
     setFormError(null);
     setSelectedSlot((prev) =>
-      prev && prev.hour === slot.hour && prev.date === slot.date ? null : slot
+      prev &&
+      prev.date === slot.date &&
+      prev.hour === slot.hour &&
+      prev.minute === slot.minute &&
+      prev.durationMinutes === slot.durationMinutes
+        ? null
+        : slot
     );
   }
 
@@ -246,6 +287,8 @@ export function BookingExperience({
       const result = await reserveSlotAction({
         date: currentSlot.date,
         hour: currentSlot.hour,
+        minute: currentSlot.minute,
+        durationMinutes: currentSlot.durationMinutes,
         teamName,
         phone,
       });
@@ -258,7 +301,10 @@ export function BookingExperience({
         setTeamName('');
         setPhone('');
 
-        const refreshed = await fetchDaySlotsAction(currentSlot.date);
+        const refreshed = await fetchDaySlotsAction(
+          currentSlot.date,
+          currentSlot.durationMinutes
+        );
         if (refreshed.ok) {
           setSlots(refreshed.slots);
         }
@@ -268,7 +314,10 @@ export function BookingExperience({
       setFormError(result.error);
 
       if (result.code === 'SLOT_TAKEN' || result.code === 'PAST_SLOT') {
-        const refreshed = await fetchDaySlotsAction(currentSlot.date);
+        const refreshed = await fetchDaySlotsAction(
+          currentSlot.date,
+          currentSlot.durationMinutes
+        );
         if (refreshed.ok) {
           setSlots(refreshed.slots);
           setSelectedSlot(null);
@@ -286,19 +335,8 @@ export function BookingExperience({
         id: confirmedBooking.id,
         reference: confirmedBooking.reference,
         teamName: confirmedBooking.teamName,
-        startsAtIso: new Date(
-          `${confirmedBooking.date}T${confirmedBooking.hour
-            .toString()
-            .padStart(2, '0')}:00:00+01:00`
-        ).toISOString(),
-        endsAtIso: new Date(
-          new Date(
-            `${confirmedBooking.date}T${confirmedBooking.hour
-              .toString()
-              .padStart(2, '0')}:00:00+01:00`
-          ).getTime() +
-            60 * 60 * 1000
-        ).toISOString(),
+        startsAtIso: confirmedBooking.startsAtIso,
+        endsAtIso: confirmedBooking.endsAtIso,
         priceFcfa: confirmedBooking.priceFcfa,
       })
     : null;
@@ -314,13 +352,13 @@ export function BookingExperience({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-wider text-[#b84304]">
-              Créneau sélectionné
+              Créneau sélectionné · {formatDurationShort(selectedSlot.durationMinutes)}
             </p>
             <p className="mt-1 font-display text-2xl font-bold text-[#16231b] leading-tight tabular-nums">
               {activeDay?.fullLabel} · {selectedSlot.label}
             </p>
             <p className="mt-1 text-xs sm:text-sm font-medium text-[#16231b]/80 tabular-nums">
-              Tarif total : {formatFcfa(selectedSlot.priceFcfa)} · Montant à payer :{' '}
+              Paiement intégral (100 %) :{' '}
               <span className="font-bold text-[#1f5d3a]">
                 {formatFcfa(selectedSlot.priceFcfa)}
               </span>
@@ -446,13 +484,13 @@ export function BookingExperience({
             </span>
           </div>
           <div className="tabular-nums">
-            <span className="text-[#16231b]/65">Tarif total : </span>
+            <span className="text-[#16231b]/65">Durée : </span>
             <span className="font-semibold text-[#16231b]">
-              {formatFcfa(confirmedBooking.priceFcfa)}
+              {formatDurationLabel(confirmedBooking.durationMinutes)}
             </span>
           </div>
           <div className="tabular-nums text-right sm:text-left">
-            <span className="text-[#16231b]/65">Montant à payer : </span>
+            <span className="text-[#16231b]/65">Total (100 %) : </span>
             <span className="font-bold text-[#1f5d3a]">
               {formatFcfa(confirmedBooking.priceFcfa)}
             </span>
@@ -619,8 +657,63 @@ export function BookingExperience({
             </div>
           </section>
 
-          {/* 2. Period Filter Tabs & Clean Legend */}
-          <section aria-label="Filtres et légende des créneaux">
+          {/* 2. Duration Selector (1h / 1h30) + Period Filter Tabs & Clean Legend */}
+          <section aria-label="Durée, filtres et légende des créneaux" className="space-y-4">
+            <div>
+              <div className="flex items-baseline justify-between gap-2 mb-2">
+                <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#16231b]">
+                  2. Choisir la durée et l&apos;heure
+                </h2>
+                <span className="text-xs text-[#5a665d] tabular-nums">
+                  Départs toutes les 30 min
+                </span>
+              </div>
+
+              <div
+                role="group"
+                aria-label="Durée du match"
+                className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#efeee8] border border-[#16231b]/10"
+              >
+                {VALID_BOOKING_DURATIONS.map((duration) => {
+                  const active = selectedDuration === duration;
+                  const durationPrice = getDurationPriceFcfa(duration);
+                  return (
+                    <button
+                      key={duration}
+                      type="button"
+                      onClick={() => handleSelectDuration(duration)}
+                      aria-pressed={active}
+                      className={`min-h-[52px] px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8590c] cursor-pointer ${
+                        active
+                          ? 'bg-[#1f5d3a] text-[#f8f7f2] shadow-sm border border-[#1f5d3a]'
+                          : 'bg-white text-[#16231b] border border-transparent hover:border-[#1f5d3a]/35'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <span className="block font-display text-base sm:text-lg font-bold leading-none">
+                          {duration === 90 ? '1h30' : '1 heure'}
+                        </span>
+                        <span
+                          className={`mt-1 block text-[11px] font-medium leading-none ${
+                            active ? 'text-[#f8f7f2]/80' : 'text-[#5a665d]'
+                          }`}
+                        >
+                          {duration === 90 ? '90 minutes' : '60 minutes'}
+                        </span>
+                      </div>
+                      <span
+                        className={`text-xs sm:text-sm font-bold tabular-nums whitespace-nowrap shrink-0 ${
+                          active ? 'text-[#ff9c66]' : 'text-[#1f5d3a]'
+                        }`}
+                      >
+                        {formatShortFcfa(durationPrice)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-3 border-b border-[#16231b]/12">
               <div
                 role="tablist"
@@ -672,7 +765,9 @@ export function BookingExperience({
                 <span aria-hidden="true" className="text-[#6b7a70]">
                   ·
                 </span>
-                <span>{formatFcfa(HOURLY_RATE_FCFA)} / 1h</span>
+                <span>
+                  {formatFcfa(activeRateFcfa)} / {activeDurationShort}
+                </span>
               </div>
             </div>
           </section>
@@ -695,7 +790,7 @@ export function BookingExperience({
             </div>
           )}
 
-          {/* 3. Grouped 24h Slot Grid */}
+          {/* 3. Grouped 24h Slot Grid (30-min cadence) */}
           <section aria-label="Créneaux disponibles" className="space-y-6">
             {slots.length > 0 &&
               visibleGroups.map((group) => {
@@ -733,29 +828,31 @@ export function BookingExperience({
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 min-[360px]:grid-cols-3 sm:grid-cols-4 gap-2.5">
+                    <div className="grid grid-cols-2 min-[360px]:grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-2.5">
                       {groupSlots.map((slot) => {
                         const isFree = slot.state === 'free';
                         const isTaken = slot.state === 'taken';
                         const isSelected =
                           selectedSlot?.date === slot.date &&
-                          selectedSlot?.hour === slot.hour;
+                          selectedSlot?.hour === slot.hour &&
+                          selectedSlot?.minute === slot.minute &&
+                          selectedSlot?.durationMinutes === slot.durationMinutes;
 
                         return (
                           <button
-                            key={`${slot.date}-${slot.hour}`}
+                            key={`${slot.date}-${slot.hour}-${slot.minute}`}
                             type="button"
                             disabled={!isFree}
                             onClick={() => handleSelectSlot(slot)}
                             aria-pressed={isSelected}
-                            aria-label={`${slot.label}, ${formatFcfa(slot.priceFcfa)}, ${
+                            aria-label={`${slot.label}, ${formatDurationLabel(slot.durationMinutes)}, ${formatFcfa(slot.priceFcfa)}, ${
                               isFree
                                 ? 'Libre'
                                 : isTaken
                                   ? 'Déjà réservé'
                                   : 'Créneau passé'
                             }`}
-                            className={`min-h-[82px] min-w-0 p-3 rounded-2xl flex flex-col justify-between text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8590c] ${
+                            className={`min-h-[80px] min-w-0 p-2.5 sm:p-3 rounded-2xl flex flex-col justify-between text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8590c] ${
                               isSelected
                                 ? 'bg-[#1f5d3a] text-[#f8f7f2] border-2 border-[#e8590c] shadow-sm cursor-pointer'
                                 : isFree
@@ -767,7 +864,7 @@ export function BookingExperience({
                           >
                             <div className="w-full min-w-0 flex items-center justify-between gap-1">
                               <span
-                                className={`font-display text-lg font-bold leading-none tabular-nums whitespace-nowrap ${
+                                className={`font-display text-[14px] min-[400px]:text-[15px] sm:text-base font-bold leading-none tabular-nums whitespace-nowrap ${
                                   isTaken ? 'line-through decoration-2' : ''
                                 }`}
                               >
@@ -775,7 +872,7 @@ export function BookingExperience({
                               </span>
                               {isSelected && (
                                 <Check
-                                  className="w-4 h-4 text-[#ff8747] shrink-0"
+                                  className="w-3.5 h-3.5 text-[#ff8747] shrink-0"
                                   aria-hidden="true"
                                 />
                               )}
@@ -846,32 +943,34 @@ export function BookingExperience({
                   <span className="font-semibold text-[#16231b]">
                     {activeDay?.fullLabel}
                   </span>
-                  , indiquez le nom de votre équipe et réglez le montant intégral
+                  , indiquez le nom de votre équipe et réglez 100 % du montant
                   par Mobile Money ou WhatsApp.
                 </p>
 
                 <dl className="mt-5 pt-4 border-t border-[#16231b]/10 space-y-2.5 text-sm tabular-nums">
                   <div className="flex items-center justify-between gap-2">
-                    <dt className="text-[#3c4a41]">Durée du match</dt>
-                    <dd className="font-bold text-[#16231b]">1 heure</dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="text-[#3c4a41]">Tarif terrain (24h/24)</dt>
+                    <dt className="text-[#3c4a41]">Durée choisie</dt>
                     <dd className="font-bold text-[#16231b]">
-                      {formatFcfa(HOURLY_RATE_FCFA)}
+                      {formatDurationLabel(selectedDuration)}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <dt className="text-[#3c4a41]">Montant à payer</dt>
+                    <dt className="text-[#3c4a41]">Tarif de référence</dt>
+                    <dd className="font-bold text-[#16231b]">
+                      {formatFcfa(HOURLY_RATE_FCFA)} / 1h
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-[#3c4a41]">Paiement intégral (100 %)</dt>
                     <dd className="font-bold text-[#1f5d3a]">
-                      {formatFcfa(HOURLY_RATE_FCFA)}
+                      {formatFcfa(activeRateFcfa)}
                     </dd>
                   </div>
                 </dl>
 
                 <p className="mt-5 pt-4 border-t border-[#16231b]/10 text-xs text-[#5a665d] leading-relaxed">
                   Blocage automatique pendant {PENDING_HOLD_MINUTES} minutes.
-                  MTN MoMo, Moov Money, Carte et WhatsApp acceptés.
+                  MTN MoMo, Moov Money, Celtiis, Carte et WhatsApp acceptés.
                 </p>
               </div>
             )}

@@ -9,11 +9,18 @@ import {
   type CreateBookingResult,
   type DaySlot,
 } from '@/src/lib/bookings';
-import { getPortoNovoDateStr, isValidDateStr } from '@/src/lib/timezone';
+import type { BookingDurationMinutes } from '@/src/lib/pricing';
+import {
+  getPortoNovoDateStr,
+  isValidDateStr,
+  type SlotMinute,
+} from '@/src/lib/timezone';
 
 export async function reserveSlotAction(input: {
   date: string;
   hour: number;
+  minute?: SlotMinute;
+  durationMinutes?: BookingDurationMinutes;
   teamName: string;
   phone: string;
 }): Promise<CreateBookingResult> {
@@ -22,12 +29,17 @@ export async function reserveSlotAction(input: {
   return result;
 }
 
-export async function fetchDaySlotsAction(dateStr: string): Promise<{
+export async function fetchDaySlotsAction(
+  dateStr: string,
+  durationMinutes: BookingDurationMinutes = 60
+): Promise<{
   ok: boolean;
   slots: DaySlot[];
   error?: string;
 }> {
   const targetDate = isValidDateStr(dateStr) ? dateStr : getPortoNovoDateStr();
+  const safeDuration: BookingDurationMinutes =
+    durationMinutes === 90 ? 90 : 60;
 
   if (!isDatabaseConfigured()) {
     return {
@@ -38,7 +50,7 @@ export async function fetchDaySlotsAction(dateStr: string): Promise<{
   }
 
   try {
-    const slots = await getDaySlots(targetDate);
+    const slots = await getDaySlots(targetDate, undefined, undefined, safeDuration);
     return { ok: true, slots };
   } catch (error) {
     const details = extractDbErrorDetails(error);

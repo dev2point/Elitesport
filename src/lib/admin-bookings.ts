@@ -21,6 +21,7 @@ export interface AdminBookingItem {
   id: string;
   reference: string;
   timeLabel: string;
+  durationMinutes: number;
   startsAtIso: string;
   endsAtIso: string;
   teamName: string;
@@ -153,10 +154,15 @@ export async function getAdminDayBookings(
   return rows.map((row) => {
     const startsAt = new Date(row.startsAt);
     const endsAt = new Date(row.endsAt);
+    const durationMinutes = Math.max(
+      1,
+      Math.round((endsAt.getTime() - startsAt.getTime()) / 60_000)
+    );
     return {
       id: row.id,
       reference: buildBookingReference(row.id),
       timeLabel: formatPortoNovoSlotRangeFromDates(startsAt, endsAt),
+      durationMinutes,
       startsAtIso: startsAt.toISOString(),
       endsAtIso: endsAt.toISOString(),
       teamName: row.teamName,

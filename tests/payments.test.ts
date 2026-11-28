@@ -430,6 +430,39 @@ describe('Full-payment-only FeexPay confirmation', () => {
     }
   });
 
+  it('requires exact 37 500 FCFA for 90-minute bookings and rejects 25 000 FCFA', async () => {
+    const ctx = createMockDb('pending');
+    ctx.bookingRow.priceFcfa = 37500;
+
+    const underpaid = await processVerifiedFeexPayTransaction(
+      { reference: 'feexpay_tx_90_under' },
+      {
+        db: ctx.db,
+        verifyTransaction: async (reference) => verifiedTransaction(reference, 25000),
+      }
+    );
+    expect(underpaid.ok).toBe(false);
+    if (!underpaid.ok) {
+      expect(underpaid.code).toBe('AMOUNT_MISMATCH');
+      expect(underpaid.error).toContain('37 500 FCFA');
+    }
+    expect(ctx.bookingRow.status).toBe('pending');
+
+    const fullPaid = await processVerifiedFeexPayTransaction(
+      { reference: 'feexpay_tx_90_full' },
+      {
+        db: ctx.db,
+        verifyTransaction: async (reference) => verifiedTransaction(reference, 37500),
+      }
+    );
+    expect(fullPaid.ok).toBe(true);
+    if (fullPaid.ok) {
+      expect(fullPaid.bookingStatus).toBe('confirmed');
+      expect(fullPaid.amountFcfa).toBe(37500);
+    }
+    expect(ctx.bookingRow.status).toBe('confirmed');
+  });
+
   it('rejects a second distinct successful payment for an already paid booking', async () => {
     const ctx = createMockDb('pending');
     const verifyFn = async (reference: string) =>

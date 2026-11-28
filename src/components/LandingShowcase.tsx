@@ -9,6 +9,7 @@ import heroTurfDetailImg from '@/src/assets/images/hero_turf_detail_179526819386
 import {
   HOURLY_RATE_FCFA,
   PENDING_HOLD_MINUTES,
+  RATE_90_MIN_FCFA,
   formatFcfa,
 } from '@/src/lib/pricing';
 
@@ -25,13 +26,13 @@ const CAPABILITIES = [
     icon: Zap,
     title: 'Réservation sans compte',
     description:
-      'Indiquez uniquement le nom de votre équipe et votre numéro béninois pour bloquer votre heure.',
+      'Indiquez uniquement le nom de votre équipe et votre numéro béninois pour bloquer votre match d’1h ou d’1h30.',
   },
   {
     number: '03',
     icon: MessageCircle,
-    title: 'Confirmation WhatsApp directe',
-    description: `Votre créneau reste bloqué ${PENDING_HOLD_MINUTES} minutes le temps d’effectuer le paiement intégral de ${formatFcfa(HOURLY_RATE_FCFA)}.`,
+    title: 'Paiement intégral 100 %',
+    description: `Votre créneau reste bloqué ${PENDING_HOLD_MINUTES} minutes pour régler la totalité (${formatFcfa(HOURLY_RATE_FCFA)} / 1h ou ${formatFcfa(RATE_90_MIN_FCFA)} / 1h30).`,
   },
   {
     number: '04',

@@ -10,7 +10,14 @@ import beninGoldenPitchImg from '@/src/assets/images/benin_golden_pitch_17953474
 import heroNightMatchImg from '@/src/assets/images/hero_soccer_night_1795268211358.jpg';
 import playerAvatarOneImg from '@/src/assets/images/player_avatar_one_1795347414531.jpg';
 import playerAvatarTwoImg from '@/src/assets/images/player_avatar_two_1795347414216.jpg';
-import { HOURLY_RATE_FCFA, formatFcfa } from '@/src/lib/pricing';
+import {
+  HOURLY_RATE_FCFA,
+  RATE_60_MIN_FCFA,
+  RATE_90_MIN_FCFA,
+  VALID_BOOKING_DURATIONS,
+  formatFcfa,
+  type BookingDurationMinutes,
+} from '@/src/lib/pricing';
 import type { DayOption } from '@/src/lib/timezone';
 import { Navbar } from './Navbar';
 
@@ -18,13 +25,14 @@ type FieldFormat = '5v5' | '7v7' | '11v11';
 
 const FIELD_FORMATS: readonly FieldFormat[] = ['5v5', '7v7', '11v11'];
 
-const TIME_SLOTS = Array.from({ length: 24 }, (_, hour) => {
-  const next = (hour + 1) % 24;
+const TIME_SLOTS = Array.from({ length: 48 }, (_, index) => {
+  const hour = Math.floor(index / 2);
+  const minute = index % 2 === 0 ? 0 : 30;
+  const hStr = hour.toString().padStart(2, '0');
+  const mStr = minute.toString().padStart(2, '0');
   return {
-    hour,
-    label: `${hour.toString().padStart(2, '0')}h – ${next
-      .toString()
-      .padStart(2, '0')}h`,
+    value: `${hStr}:${mStr}`,
+    label: `${hStr}h${mStr}`,
   };
 });
 
@@ -38,7 +46,9 @@ export function LandingHero({ days, availableTodayCount }: LandingHeroProps) {
   const [selectedDate, setSelectedDate] = useState<string>(
     days[0]?.dateStr ?? ''
   );
-  const [selectedHour, setSelectedHour] = useState<number>(18);
+  const [selectedStartTime, setSelectedStartTime] = useState<string>('18:00');
+  const [selectedDuration, setSelectedDuration] =
+    useState<BookingDurationMinutes>(60);
   const [selectedFormat, setSelectedFormat] = useState<FieldFormat>('7v7');
   const [pitchImgError, setPitchImgError] = useState(false);
 
@@ -48,7 +58,8 @@ export function LandingHero({ days, availableTodayCount }: LandingHeroProps) {
     if (selectedDate) {
       params.set('date', selectedDate);
     }
-    params.set('hour', String(selectedHour));
+    params.set('duration', String(selectedDuration));
+    params.set('start', selectedStartTime);
     params.set('format', selectedFormat);
     router.push(`/reserver?${params.toString()}`);
   }
@@ -187,10 +198,10 @@ export function LandingHero({ days, availableTodayCount }: LandingHeroProps) {
                     Rejoins les passionnés de football
                   </p>
                   <p className="text-xs text-white/75 tabular-nums">
-                    Cotonou, Bénin · {formatFcfa(HOURLY_RATE_FCFA)} / 1h
+                    Cotonou, Bénin · 1h ({formatFcfa(HOURLY_RATE_FCFA)}) ou 1h30 ({formatFcfa(RATE_90_MIN_FCFA)})
                     {typeof availableTodayCount === 'number' &&
                     availableTodayCount > 0
-                      ? ` · ${availableTodayCount} créneau${availableTodayCount > 1 ? 'x' : ''} libre${availableTodayCount > 1 ? 's' : ''} aujourd’hui`
+                      ? ` · ${availableTodayCount} départ${availableTodayCount > 1 ? 's' : ''} libre${availableTodayCount > 1 ? 's' : ''} aujourd’hui`
                       : ''}
                   </p>
                 </div>
@@ -219,7 +230,12 @@ export function LandingHero({ days, availableTodayCount }: LandingHeroProps) {
                     <span>Cotonou, Bénin</span>
                   </div>
                   <span className="text-xs font-bold text-[#123D2B] tabular-nums">
-                    {formatFcfa(HOURLY_RATE_FCFA)} / 1h · 24h/24
+                    {formatFcfa(
+                      selectedDuration === 90
+                        ? RATE_90_MIN_FCFA
+                        : RATE_60_MIN_FCFA
+                    )}{' '}
+                    / {selectedDuration === 90 ? '1h30' : '1h'} · 24h/24
                   </span>
                 </div>
 
@@ -266,7 +282,7 @@ export function LandingHero({ days, availableTodayCount }: LandingHeroProps) {
                         htmlFor="hero-hour-select"
                         className="block text-[11px] font-semibold uppercase tracking-wider text-white/75 mb-1"
                       >
-                        Heure
+                        Début souhaité
                       </label>
                       <div className="relative">
                         <Clock
@@ -275,14 +291,14 @@ export function LandingHero({ days, availableTodayCount }: LandingHeroProps) {
                         />
                         <select
                           id="hero-hour-select"
-                          value={selectedHour}
-                          onChange={(e) => setSelectedHour(Number(e.target.value))}
+                          value={selectedStartTime}
+                          onChange={(e) => setSelectedStartTime(e.target.value)}
                           className="w-full min-h-[44px] pl-9 pr-3 rounded-xl bg-white/12 border border-white/20 text-sm font-semibold text-white tabular-nums focus:outline-none focus:border-[#32CD75] focus-visible:ring-2 focus-visible:ring-[#32CD75] cursor-pointer"
                         >
                           {TIME_SLOTS.map((slot) => (
                             <option
-                              key={slot.hour}
-                              value={slot.hour}
+                              key={slot.value}
+                              value={slot.value}
                               className="bg-[#123D2B] text-white"
                             >
                               {slot.label}
@@ -293,8 +309,38 @@ export function LandingHero({ days, availableTodayCount }: LandingHeroProps) {
                     </div>
                   </div>
 
-                  {/* Format selector + Search CTA */}
-                  <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
+                  {/* Duration + Format selector + Search CTA */}
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div className="min-w-0">
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-white/75 mb-1">
+                        Durée
+                      </span>
+                      <div
+                        role="group"
+                        aria-label="Durée du match"
+                        className="inline-flex w-full items-center gap-1 p-1 rounded-xl bg-white/10 border border-white/15"
+                      >
+                        {VALID_BOOKING_DURATIONS.map((duration) => {
+                          const isActive = selectedDuration === duration;
+                          return (
+                            <button
+                              key={duration}
+                              type="button"
+                              onClick={() => setSelectedDuration(duration)}
+                              aria-pressed={isActive}
+                              className={`flex-1 min-h-[38px] px-2.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#32CD75] cursor-pointer ${
+                                isActive
+                                  ? 'bg-white text-[#123D2B] shadow-xs'
+                                  : 'text-white/80 hover:text-white'
+                              }`}
+                            >
+                              {duration === 90 ? '1h30' : '1h'}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
                     <div className="min-w-0">
                       <span className="block text-[11px] font-semibold uppercase tracking-wider text-white/75 mb-1">
                         Format du terrain
@@ -302,7 +348,7 @@ export function LandingHero({ days, availableTodayCount }: LandingHeroProps) {
                       <div
                         role="group"
                         aria-label="Format du terrain"
-                        className="inline-flex w-full sm:w-auto items-center gap-1 p-1 rounded-xl bg-white/10 border border-white/15"
+                        className="inline-flex w-full items-center gap-1 p-1 rounded-xl bg-white/10 border border-white/15"
                       >
                         {FIELD_FORMATS.map((format) => {
                           const isActive = selectedFormat === format;
@@ -312,7 +358,7 @@ export function LandingHero({ days, availableTodayCount }: LandingHeroProps) {
                               type="button"
                               onClick={() => setSelectedFormat(format)}
                               aria-pressed={isActive}
-                              className={`flex-1 sm:flex-initial min-h-[38px] px-3 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#32CD75] cursor-pointer ${
+                              className={`flex-1 min-h-[38px] px-2.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#32CD75] cursor-pointer ${
                                 isActive
                                   ? 'bg-white text-[#123D2B] shadow-xs'
                                   : 'text-white/80 hover:text-white'
@@ -324,15 +370,15 @@ export function LandingHero({ days, availableTodayCount }: LandingHeroProps) {
                         })}
                       </div>
                     </div>
-
-                    <button
-                      type="submit"
-                      className="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl bg-[#32CD75] hover:bg-[#29B866] active:scale-[0.99] text-[#123D2B] font-hero text-sm sm:text-base font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>Rechercher</span>
-                    </button>
                   </div>
+
+                  <button
+                    type="submit"
+                    className="w-full min-h-[46px] px-5 py-2.5 rounded-xl bg-[#32CD75] hover:bg-[#29B866] active:scale-[0.99] text-[#123D2B] font-hero text-sm sm:text-base font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer whitespace-nowrap"
+                  >
+                    <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Voir les créneaux disponibles</span>
+                  </button>
                 </div>
               </form>
             </motion.div>

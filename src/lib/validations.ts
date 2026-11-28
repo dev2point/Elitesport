@@ -33,6 +33,20 @@ export const createBookingSchema = z.object({
     .int()
     .min(0, 'Créneau invalide.')
     .max(23, 'Créneau invalide.'),
+  minute: z.coerce
+    .number()
+    .int()
+    .refine((val): val is 0 | 30 => val === 0 || val === 30, {
+      message: 'Horaire invalide (pas de 30 minutes uniquement).',
+    })
+    .default(0),
+  durationMinutes: z.coerce
+    .number()
+    .int()
+    .refine((val): val is 60 | 90 => val === 60 || val === 90, {
+      message: 'Durée invalide (1h ou 1h30 uniquement).',
+    })
+    .default(60),
   teamName: z
     .string()
     .trim()

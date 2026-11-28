@@ -57,7 +57,7 @@ export function FinalCtaBanner() {
             href="/reserver"
             className="min-h-[52px] px-6 py-3 rounded-xl bg-[#c94705] hover:bg-[#b23d03] text-white font-display text-xl font-bold tracking-wide inline-flex items-center justify-center gap-2 shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            <span>Voir les 24 créneaux</span>
+            <span>Voir les créneaux disponibles</span>
             <ArrowRight className="w-5 h-5" aria-hidden="true" />
           </Link>
         </div>

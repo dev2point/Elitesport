@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import QRCode from 'qrcode';
 import type { BookingDetails } from './bookings';
-import { formatFcfa } from './pricing';
+import { formatDurationShort, formatFcfa } from './pricing';
 
 const PAGE_WIDTH = 420; // A5 portrait width (pt)
 const PAGE_HEIGHT = 595; // A5 portrait height (pt)
@@ -86,7 +86,7 @@ function getPdfStatusMeta(status: BookingDetails['status']): {
       };
     case 'pending':
       return {
-        label: 'CRENEAU BLOQUE 15 MIN - ACOMPTE REQUIS',
+        label: 'CRENEAU BLOQUE 15 MIN - PAIEMENT INTEGRAL REQUIS',
         bg: rgb(0.788, 0.278, 0.02), // #c94705
         fg: rgb(1, 1, 1),
       };
@@ -245,13 +245,18 @@ export async function generateBookingPdf(
     borderWidth: 1,
   });
 
+  const durationShort = formatDurationShort(booking.durationMinutes);
   const rows: Array<{ label: string; value: string; highlight?: 'turf' | 'bold' }> = [
     { label: 'Equipe', value: fitText(booking.teamName, 34), highlight: 'bold' },
     { label: 'Date', value: fitText(booking.dateLabel, 34) },
-    { label: 'Creneau', value: fitText(booking.timeLabel, 24), highlight: 'bold' },
+    {
+      label: 'Creneau',
+      value: fitText(`${booking.timeLabel} (${durationShort})`, 28),
+      highlight: 'bold',
+    },
     { label: 'Lieu', value: 'Elite Sport Godomey, Cotonou' },
     {
-      label: 'Paiement integral',
+      label: 'Paiement integral (100%)',
       value: normalizeWinAnsiText(formatFcfa(booking.priceFcfa)),
       highlight: 'turf',
     },

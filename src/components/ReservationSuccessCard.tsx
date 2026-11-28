@@ -18,7 +18,7 @@ import {
   buildGoogleCalendarUrl,
 } from '@/src/lib/calendar';
 import type { FeexPayWidgetConfig } from '@/src/lib/feexpay';
-import { formatFcfa } from '@/src/lib/pricing';
+import { formatDurationLabel, formatFcfa } from '@/src/lib/pricing';
 import { BookingQrCode } from './BookingQrCode';
 import { FeexPayPaymentWidget } from './FeexPayPaymentWidget';
 
@@ -50,13 +50,12 @@ function buildWhatsappHref(
 
   const message = [
     'Bonjour Élite Sport Godomey,',
-    'Je souhaite confirmer ma réservation par paiement intégral :',
+    'Je souhaite confirmer ma réservation par paiement intégral (100 %) :',
     `- Référence : ${booking.reference}`,
     `- Équipe : ${booking.teamName}`,
     `- Date : ${booking.dateLabel}`,
-    `- Créneau : ${booking.timeLabel}`,
-    `- Tarif total : ${formatFcfa(booking.priceFcfa)}`,
-    `- Montant à payer : ${formatFcfa(booking.priceFcfa)}`,
+    `- Créneau : ${booking.timeLabel} (${formatDurationLabel(booking.durationMinutes)})`,
+    `- Montant intégral (100 %) : ${formatFcfa(booking.priceFcfa)}`,
   ].join('\n');
 
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
@@ -220,19 +219,19 @@ export function ReservationSuccessCard({
           </dd>
         </div>
         <div className="py-2.5 flex items-center justify-between gap-4">
+          <dt className="text-[#16231b]/65">Durée</dt>
+          <dd className="font-semibold text-[#16231b] text-right tabular-nums">
+            {formatDurationLabel(booking.durationMinutes)}
+          </dd>
+        </div>
+        <div className="py-2.5 flex items-center justify-between gap-4">
           <dt className="text-[#16231b]/65">Lieu</dt>
           <dd className="font-medium text-[#16231b] text-right">
             Élite Sport Godomey, Cotonou
           </dd>
         </div>
         <div className="py-2.5 flex items-center justify-between gap-4">
-          <dt className="text-[#16231b]/65">Tarif total</dt>
-          <dd className="font-bold text-[#16231b] tabular-nums">
-            {formatFcfa(booking.priceFcfa)}
-          </dd>
-        </div>
-        <div className="py-2.5 flex items-center justify-between gap-4">
-          <dt className="text-[#16231b]/65">Montant à payer</dt>
+          <dt className="text-[#16231b]/65">Paiement intégral (100 %)</dt>
           <dd className="font-bold text-[#1f5d3a] tabular-nums">
             {formatFcfa(booking.priceFcfa)}
           </dd>

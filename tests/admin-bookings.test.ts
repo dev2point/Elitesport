@@ -12,6 +12,10 @@ describe('Admin Porto-Novo formatting', () => {
     const startsAt = new Date('2026-11-18T17:00:00.000Z'); // 18:00 Porto-Novo
     const endsAt = new Date('2026-11-18T18:00:00.000Z'); // 19:00 Porto-Novo
     expect(formatPortoNovoSlotRangeFromDates(startsAt, endsAt)).toBe('18h–19h');
+
+    const start90 = new Date('2026-11-18T17:30:00.000Z'); // 18:30 Porto-Novo
+    const end90 = new Date('2026-11-18T19:00:00.000Z'); // 20:00 Porto-Novo
+    expect(formatPortoNovoSlotRangeFromDates(start90, end90)).toBe('18h30–20h00');
   });
 
   it('extracts clean digits for wa.me links', () => {

@@ -15,19 +15,20 @@ describe('Booking PDF & QR code generation', () => {
     reference: 'ESG-111111',
     dateStr: '2026-11-22',
     dateLabel: 'Dimanche 22 Nov 2026',
-    timeLabel: '18h-19h',
-    startsAtIso: '2026-11-22T17:00:00.000Z',
-    endsAtIso: '2026-11-22T18:00:00.000Z',
+    timeLabel: '18h30-20h00',
+    durationMinutes: 90,
+    startsAtIso: '2026-11-22T17:30:00.000Z',
+    endsAtIso: '2026-11-22T19:00:00.000Z',
     teamName: 'Équipe Étoile Bénin ⚽',
     phone: '0197000000',
     status: 'confirmed',
-    priceFcfa: 25000,
+    priceFcfa: 37500,
     expiresAtIso: null,
   };
 
   it('sanitizes WinAnsi text and strips emojis or narrow spaces cleanly', () => {
-    expect(normalizeWinAnsiText('25\u202f000\u00a0FCFA — Équipe ⚽')).toBe(
-      '25 000 FCFA - Équipe'
+    expect(normalizeWinAnsiText('37\u202f500\u00a0FCFA — Équipe ⚽')).toBe(
+      '37 500 FCFA - Équipe'
     );
   });
 
@@ -59,7 +60,13 @@ describe('Booking PDF & QR code generation', () => {
     expect(loaded.getPageCount()).toBe(1);
     expect(loaded.getTitle()).toBe('Fiche de reservation ESG-111111');
     expect(normalizeWinAnsiText(formatFcfa(sampleBooking.priceFcfa))).toBe(
-      '25 000 FCFA'
+      '37 500 FCFA'
     );
+
+    const pendingPdfBytes = await generateBookingPdf(
+      { ...sampleBooking, status: 'pending' },
+      qrUrl
+    );
+    expect(Buffer.from(pendingPdfBytes).toString('latin1')).not.toContain('ACOMPTE');
   });
 });

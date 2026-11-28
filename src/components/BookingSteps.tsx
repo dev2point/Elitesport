@@ -4,23 +4,24 @@ import { motion } from 'motion/react';
 import {
   HOURLY_RATE_FCFA,
   PENDING_HOLD_MINUTES,
+  RATE_90_MIN_FCFA,
   formatFcfa,
 } from '@/src/lib/pricing';
 
 const steps = [
   {
-    title: 'Sélectionnez le jour et l’heure',
+    title: 'Choisissez le jour, la durée et l’heure',
     detail:
-      'Parcourez les 7 prochains jours et repérez en un coup d’œil les créneaux disponibles de 00h à 23h.',
+      'Parcourez les 7 prochains jours, optez pour 1h ou 1h30 et sélectionnez un départ toutes les 30 minutes (00h00 à 23h30).',
   },
   {
-    title: `Bloquez votre heure ${PENDING_HOLD_MINUTES} minutes`,
+    title: `Bloquez votre terrain ${PENDING_HOLD_MINUTES} minutes`,
     detail:
-      'Saisissez le nom de votre équipe et votre téléphone béninois. Le terrain est aussitôt réservé pour vous.',
+      'Saisissez le nom de votre équipe et votre téléphone béninois. Le créneau est aussitôt verrouillé pour vous.',
   },
   {
-    title: 'Payez le montant intégral avant confirmation',
-    detail: `Réglez ${formatFcfa(HOURLY_RATE_FCFA)} par Mobile Money ou WhatsApp. Le créneau n’est confirmé qu’après réception du paiement intégral.`,
+    title: 'Réglez 100 % du montant avant confirmation',
+    detail: `Payez l’intégralité (${formatFcfa(HOURLY_RATE_FCFA)} pour 1h ou ${formatFcfa(RATE_90_MIN_FCFA)} pour 1h30) par Mobile Money, carte ou WhatsApp.`,
   },
 ];
 

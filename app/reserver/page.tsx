@@ -6,13 +6,19 @@ import { SkipLink } from '@/src/components/SkipLink';
 import { isDatabaseConfigured } from '@/src/db';
 import { extractDbErrorDetails, getDaySlots, type DaySlot } from '@/src/lib/bookings';
 import { resolveFeexPayWidgetConfig } from '@/src/lib/feexpay';
-import { formatFcfa, HOURLY_RATE_FCFA, PENDING_HOLD_MINUTES } from '@/src/lib/pricing';
+import {
+  PENDING_HOLD_MINUTES,
+  RATE_60_MIN_FCFA,
+  RATE_90_MIN_FCFA,
+  formatFcfa,
+  type BookingDurationMinutes,
+} from '@/src/lib/pricing';
 import { getPortoNovoDateStr, getUpcoming7Days, isValidDateStr } from '@/src/lib/timezone';
 
 export const dynamic = 'force-dynamic';
 
 interface ReserverPageProps {
-  searchParams: Promise<{ date?: string }>;
+  searchParams: Promise<{ date?: string; duration?: string }>;
 }
 
 export default async function ReserverPage({ searchParams }: ReserverPageProps) {
@@ -28,6 +34,9 @@ export default async function ReserverPage({ searchParams }: ReserverPageProps) 
     days.some((d) => d.dateStr === requestedDate);
 
   const initialDate = isAllowedDate ? requestedDate : todayStr;
+  const requestedDuration = resolvedParams?.duration;
+  const initialDuration: BookingDurationMinutes =
+    requestedDuration === '90' || requestedDuration === '1h30' ? 90 : 60;
 
   let initialSlots: DaySlot[] = [];
   let initialError: string | null = null;
@@ -37,7 +46,7 @@ export default async function ReserverPage({ searchParams }: ReserverPageProps) 
       'La base de données Supabase (DATABASE_URL) n’est pas encore configurée.';
   } else {
     try {
-      initialSlots = await getDaySlots(initialDate, undefined, now);
+      initialSlots = await getDaySlots(initialDate, undefined, now, initialDuration);
     } catch (error) {
       const details = extractDbErrorDetails(error);
       console.error('Failed to load initial day slots:', details.code ?? 'UNKNOWN', details.message);
@@ -78,8 +87,8 @@ export default async function ReserverPage({ searchParams }: ReserverPageProps) 
               </h1>
 
               <p className="mt-2 text-sm sm:text-base text-[#f8f7f2]/80 leading-relaxed">
-                Disponibilités en direct sur 7 jours. Sélectionnez un créneau libre pour
-                le bloquer {PENDING_HOLD_MINUTES} minutes.
+                Créneaux de 1h ou 1h30 toutes les 30 minutes sur 7 jours.
+                Blocage {PENDING_HOLD_MINUTES} minutes et paiement intégral à 100 %.
               </p>
             </div>
 
@@ -87,18 +96,18 @@ export default async function ReserverPage({ searchParams }: ReserverPageProps) 
             <dl className="grid grid-cols-2 gap-4 sm:gap-6 pt-4 border-t border-white/15 md:border-t-0 md:pt-0 md:border-l md:pl-6 shrink-0 tabular-nums">
               <div>
                 <dt className="text-[11px] sm:text-xs text-[#f8f7f2]/70">
-                  Tarif unique / 1h
+                  Match 1 heure
                 </dt>
                 <dd className="mt-0.5 font-display text-xl sm:text-2xl font-bold text-white whitespace-nowrap">
-                  {formatFcfa(HOURLY_RATE_FCFA)}
+                  {formatFcfa(RATE_60_MIN_FCFA)}
                 </dd>
               </div>
               <div>
                 <dt className="text-[11px] sm:text-xs text-[#f8f7f2]/70">
-                  Montant à payer
+                  Match 1h30 (90 min)
                 </dt>
                 <dd className="mt-0.5 font-display text-xl sm:text-2xl font-bold text-[#ff8747] whitespace-nowrap">
-                  {formatFcfa(HOURLY_RATE_FCFA)}
+                  {formatFcfa(RATE_90_MIN_FCFA)}
                 </dd>
               </div>
             </dl>
@@ -110,6 +119,7 @@ export default async function ReserverPage({ searchParams }: ReserverPageProps) 
         <BookingExperience
           days={days}
           initialDate={initialDate}
+          initialDuration={initialDuration}
           initialSlots={initialSlots}
           initialError={initialError}
           managerWhatsapp={managerWhatsapp}

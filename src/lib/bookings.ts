@@ -1,7 +1,11 @@
 import { and, eq, isNotNull, sql } from 'drizzle-orm';
 import { getDb, type Database } from '@/src/db';
 import { bookings, type BookingStatus } from '@/src/db/schema';
-import { getSlotPricing, PENDING_HOLD_MINUTES } from './pricing';
+import {
+  getSlotPricing,
+  PENDING_HOLD_MINUTES,
+  type BookingDurationMinutes,
+} from './pricing';
 import {
   buildPortoNovoSlotRange,
   formatDateLongFr,
@@ -10,6 +14,8 @@ import {
   formatSlotShortHour,
   getPortoNovoDateStr,
   isValidDateStr,
+  VALID_SLOT_MINUTES,
+  type SlotMinute,
 } from './timezone';
 import { bookingIdSchema, createBookingSchema } from './validations';
 
@@ -18,6 +24,8 @@ export type SlotState = 'free' | 'taken' | 'past';
 export interface DaySlot {
   date: string;
   hour: number;
+  minute: SlotMinute;
+  durationMinutes: BookingDurationMinutes;
   label: string;
   shortHour: string;
   startsAtIso: string;
@@ -33,7 +41,11 @@ export interface CreatedBookingSummary {
   date: string;
   dateLabel: string;
   hour: number;
+  minute: SlotMinute;
+  durationMinutes: BookingDurationMinutes;
   timeLabel: string;
+  startsAtIso: string;
+  endsAtIso: string;
   teamName: string;
   phone: string;
   priceFcfa: number;
@@ -117,13 +129,15 @@ export async function expirePendingBookings(
 }
 
 /**
- * Returns the 24 1-hour slots (00h to 23h) for a given YYYY-MM-DD date
- * in Africa/Porto-Novo (UTC+1), after expiring stale pending bookings.
+ * Returns the 48 half-hour start slots (00h00 to 23h30) for a given YYYY-MM-DD date
+ * in Africa/Porto-Novo (UTC+1), evaluated for `durationMinutes` (60 or 90),
+ * after expiring stale pending bookings.
  */
 export async function getDaySlots(
   dateStr: string,
   dbOverride?: Database,
-  nowOverride?: Date
+  nowOverride?: Date,
+  durationMinutes: BookingDurationMinutes = 60
 ): Promise<DaySlot[]> {
   if (!isValidDateStr(dateStr)) {
     throw new RangeError(`Invalid date: ${dateStr}`);
@@ -134,8 +148,12 @@ export async function getDaySlots(
 
   await expirePendingBookings(db, now);
 
-  const { startsAt: dayStart } = buildPortoNovoSlotRange(dateStr, 0);
-  const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+  const { startsAt: dayStart } = buildPortoNovoSlotRange(dateStr, 0, 0, 60);
+  // Query window extends past midnight by `durationMinutes` so a 23h30 (90 min -> 01h00)
+  // slot checks overlap against bookings starting early the next day.
+  const queryWindowEnd = new Date(
+    dayStart.getTime() + (24 * 60 + durationMinutes) * 60 * 1000
+  );
 
   const activeBookings = await db
     .select({
@@ -147,7 +165,7 @@ export async function getDaySlots(
     .where(
       and(
         sql`${bookings.status}::text IN ('pending', 'confirmed')`,
-        sql`${bookings.startsAt} < ${dayEnd.toISOString()}::timestamptz`,
+        sql`${bookings.startsAt} < ${queryWindowEnd.toISOString()}::timestamptz`,
         sql`${bookings.endsAt} > ${dayStart.toISOString()}::timestamptz`
       )
     );
@@ -155,40 +173,49 @@ export async function getDaySlots(
   const slots: DaySlot[] = [];
 
   for (let hour = 0; hour < 24; hour++) {
-    const { startsAt, endsAt } = buildPortoNovoSlotRange(dateStr, hour);
-    const pricing = getSlotPricing(hour);
+    for (const minute of VALID_SLOT_MINUTES) {
+      const { startsAt, endsAt } = buildPortoNovoSlotRange(
+        dateStr,
+        hour,
+        minute,
+        durationMinutes
+      );
+      const pricing = getSlotPricing(hour, durationMinutes);
 
-    const hasOverlap = activeBookings.some(
-      (b) =>
-        new Date(b.startsAt).getTime() < endsAt.getTime() &&
-        new Date(b.endsAt).getTime() > startsAt.getTime()
-    );
+      const hasOverlap = activeBookings.some(
+        (b) =>
+          new Date(b.startsAt).getTime() < endsAt.getTime() &&
+          new Date(b.endsAt).getTime() > startsAt.getTime()
+      );
 
-    let state: SlotState = 'free';
-    if (hasOverlap) {
-      state = 'taken';
-    } else if (startsAt.getTime() <= now.getTime()) {
-      state = 'past';
+      let state: SlotState = 'free';
+      if (hasOverlap) {
+        state = 'taken';
+      } else if (startsAt.getTime() <= now.getTime()) {
+        state = 'past';
+      }
+
+      slots.push({
+        date: dateStr,
+        hour,
+        minute,
+        durationMinutes,
+        label: formatSlotRangeLabel(hour, minute, durationMinutes),
+        shortHour: formatSlotShortHour(hour, minute),
+        startsAtIso: startsAt.toISOString(),
+        endsAtIso: endsAt.toISOString(),
+        priceFcfa: pricing.priceFcfa,
+        isNightRate: pricing.isNightRate,
+        state,
+      });
     }
-
-    slots.push({
-      date: dateStr,
-      hour,
-      label: formatSlotRangeLabel(hour),
-      shortHour: formatSlotShortHour(hour),
-      startsAtIso: startsAt.toISOString(),
-      endsAtIso: endsAt.toISOString(),
-      priceFcfa: pricing.priceFcfa,
-      isNightRate: pricing.isNightRate,
-      state,
-    });
   }
 
   return slots;
 }
 
 /**
- * Creates a 15-minute pending online booking.
+ * Creates a 15-minute pending online booking (60 or 90 minutes).
  * Anti-double-booking is enforced atomically by PostgreSQL EXCLUDE USING gist (23P01).
  */
 export async function createBooking(
@@ -208,9 +235,14 @@ export async function createBooking(
     };
   }
 
-  const { date, hour, teamName, phone } = parsed.data;
+  const { date, hour, minute, durationMinutes, teamName, phone } = parsed.data;
   const now = nowOverride ?? new Date();
-  const { startsAt, endsAt } = buildPortoNovoSlotRange(date, hour);
+  const { startsAt, endsAt } = buildPortoNovoSlotRange(
+    date,
+    hour,
+    minute,
+    durationMinutes
+  );
 
   if (startsAt.getTime() <= now.getTime()) {
     return {
@@ -234,7 +266,7 @@ export async function createBooking(
   try {
     await expirePendingBookings(db, now);
 
-    const { priceFcfa } = getSlotPricing(hour);
+    const { priceFcfa } = getSlotPricing(hour, durationMinutes);
     const expiresAt = new Date(now.getTime() + PENDING_HOLD_MINUTES * 60 * 1000);
 
     const [created] = await db
@@ -269,7 +301,11 @@ export async function createBooking(
         date,
         dateLabel: formatDateLongFr(date),
         hour,
-        timeLabel: formatSlotRangeLabel(hour),
+        minute,
+        durationMinutes,
+        timeLabel: formatSlotRangeLabel(hour, minute, durationMinutes),
+        startsAtIso: startsAt.toISOString(),
+        endsAtIso: endsAt.toISOString(),
         teamName: created.teamName,
         phone: created.phone,
         priceFcfa: created.priceFcfa,
@@ -301,6 +337,7 @@ export interface BookingDetails {
   dateStr: string;
   dateLabel: string;
   timeLabel: string;
+  durationMinutes: number;
   startsAtIso: string;
   endsAtIso: string;
   teamName: string;
@@ -347,6 +384,10 @@ export async function getBookingById(
   const startsAt = new Date(row.startsAt);
   const endsAt = new Date(row.endsAt);
   const dateStr = getPortoNovoDateStr(startsAt);
+  const durationMinutes = Math.max(
+    1,
+    Math.round((endsAt.getTime() - startsAt.getTime()) / 60_000)
+  );
 
   return {
     id: row.id,
@@ -354,6 +395,7 @@ export async function getBookingById(
     dateStr,
     dateLabel: formatDateLongFr(dateStr),
     timeLabel: formatPortoNovoSlotRangeFromDates(startsAt, endsAt),
+    durationMinutes,
     startsAtIso: startsAt.toISOString(),
     endsAtIso: endsAt.toISOString(),
     teamName: row.teamName,

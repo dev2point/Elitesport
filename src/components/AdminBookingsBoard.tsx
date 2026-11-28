@@ -23,7 +23,11 @@ import type {
   AdminRevenueSummary,
 } from '@/src/lib/admin-bookings';
 import type { BookingStatus } from '@/src/db/schema';
-import { formatFcfa, formatShortFcfa } from '@/src/lib/pricing';
+import {
+  formatDurationShort,
+  formatFcfa,
+  formatShortFcfa,
+} from '@/src/lib/pricing';
 
 interface AdminBookingsBoardProps {
   selectedDate: string;
@@ -286,6 +290,7 @@ export function AdminBookingsBoard({
                     </h3>
                     <p className="text-xs text-[#16231b]/70 mt-0.5 tabular-nums">
                       Réf. {booking.reference} ·{' '}
+                      {formatDurationShort(booking.durationMinutes)} ·{' '}
                       {booking.source === 'online' ? 'En ligne' : 'Saisie manuelle'}
                     </p>
                   </div>
@@ -302,7 +307,7 @@ export function AdminBookingsBoard({
                 {/* Amounts */}
                 <div className="mt-2.5 py-2.5 border-y border-[#16231b]/10 flex flex-wrap items-center justify-between gap-2 text-sm tabular-nums">
                   <span>
-                    Montant à payer :{' '}
+                    Paiement intégral (100 %) :{' '}
                     <strong className="text-[#1f5d3a]">
                       {formatFcfa(booking.priceFcfa)}
                     </strong>
