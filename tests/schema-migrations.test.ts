@@ -43,4 +43,24 @@ describe('Drizzle & SQL migration setup', () => {
     expect(paymentsSql).toContain('ENABLE ROW LEVEL SECURITY');
     expect(authSql).toContain('ENABLE ROW LEVEL SECURITY');
   });
+
+  it('has a dedicated RLS migration for every Better Auth table', () => {
+    const betterAuthTables = ['user', 'session', 'account', 'verification'] as const;
+    const migrationPath = path.join(ROOT, 'sql', '004_better_auth_rls.sql');
+
+    expect(fs.existsSync(migrationPath)).toBe(true);
+
+    const migrationSql = fs.readFileSync(migrationPath, 'utf8');
+
+    for (const table of betterAuthTables) {
+      const enableRls = new RegExp(
+        `ALTER\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?"${table}"\\s+ENABLE\\s+ROW\\s+LEVEL\\s+SECURITY\\s*;`,
+        'i'
+      );
+      expect(migrationSql).toMatch(enableRls);
+    }
+
+    expect(migrationSql).not.toMatch(/\bCREATE\s+POLICY\b/i);
+    expect(migrationSql).not.toMatch(/\bGRANT\b/i);
+  });
 });
