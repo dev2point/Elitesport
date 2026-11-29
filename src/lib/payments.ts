@@ -298,15 +298,40 @@ export async function processVerifiedFeexPayTransaction(
     const verifiedTx = verification.transaction;
 
     // 3. Locate the linked booking.
-    const { bookingIdFromInfo } = resolveBookingIdentifiers(verifiedTx);
+    const { bookingIdFromInfo, bookingRefCandidates } =
+      resolveBookingIdentifiers(verifiedTx);
     const hintParsed = input.bookingIdHint
       ? bookingIdSchema.safeParse(input.bookingIdHint)
       : null;
 
+    let validHintBookingId: string | null = null;
+    if (hintParsed?.success) {
+      const candidateHintId = hintParsed.data;
+      const candidateHintRef = buildBookingReference(candidateHintId);
+      const matchesHint = doesTransactionMatchBooking(
+        verifiedTx,
+        candidateHintId,
+        candidateHintRef,
+        existingPayment?.bookingId ?? null
+      );
+
+      if (!matchesHint && !existingPayment) {
+        return {
+          ok: false,
+          code: 'REFERENCE_MISMATCH',
+          error: 'La référence de transaction ne correspond pas à cette réservation.',
+        };
+      }
+
+      if (matchesHint) {
+        validHintBookingId = candidateHintId;
+      }
+    }
+
     const targetBookingId =
       existingPayment?.bookingId ??
       bookingIdFromInfo ??
-      (hintParsed?.success ? hintParsed.data : null);
+      validHintBookingId;
 
     if (!targetBookingId) {
       return {
