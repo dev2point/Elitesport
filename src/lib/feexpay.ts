@@ -183,7 +183,7 @@ export function verifyFeexPayWebhookAuthorization(params: {
   nowSec?: number;
 }): boolean {
   const { rawBody, headers, secret, nowSec } = params;
-  if (!secret) return true;
+  if (!secret.trim()) return false;
 
   const sigHeader = headers.get('x-feexpay-signature');
   if (sigHeader) {

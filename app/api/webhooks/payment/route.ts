@@ -25,21 +25,29 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // If FEEXPAY_WEBHOOK_SECRET is configured, verify HMAC signature or custom header secret
   const webhookSecret = getFeexPayWebhookSecret();
-  if (webhookSecret) {
-    const isAuthorized = verifyFeexPayWebhookAuthorization({
-      rawBody,
-      headers: req.headers,
-      secret: webhookSecret,
-    });
+  if (!webhookSecret) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'NOT_CONFIGURED',
+        error: 'Secret webhook FeexPay non configuré.',
+      },
+      { status: 503 }
+    );
+  }
 
-    if (!isAuthorized) {
-      return NextResponse.json(
-        { ok: false, error: 'Signature ou en-tête webhook FeexPay invalide.' },
-        { status: 401 }
-      );
-    }
+  const isAuthorized = verifyFeexPayWebhookAuthorization({
+    rawBody,
+    headers: req.headers,
+    secret: webhookSecret,
+  });
+
+  if (!isAuthorized) {
+    return NextResponse.json(
+      { ok: false, error: 'Signature ou en-tête webhook FeexPay invalide.' },
+      { status: 401 }
+    );
   }
 
   let parsedJson: unknown;

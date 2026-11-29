@@ -4,35 +4,8 @@ import { getBookingById } from '@/src/lib/bookings';
 import { generateBookingPdf, resolveBookingQrUrl } from '@/src/lib/booking-pdf';
 import { bookingIdSchema } from '@/src/lib/validations';
 
-const SAFE_HOST_REGEX = /^[a-zA-Z0-9.-]+(:\d{1,5})?$/;
-
-function resolveRequestOrigin(req: NextRequest): string | undefined {
-  const forwardedHost = req.headers
-    .get('x-forwarded-host')
-    ?.split(',')[0]
-    ?.trim();
-  const hostHeader = req.headers.get('host')?.trim();
-  const candidateHost = forwardedHost || hostHeader;
-
-  if (candidateHost && SAFE_HOST_REGEX.test(candidateHost)) {
-    const rawProto = req.headers
-      .get('x-forwarded-proto')
-      ?.split(',')[0]
-      ?.trim()
-      ?.toLowerCase();
-    const proto = rawProto === 'http' || rawProto === 'https'
-      ? rawProto
-      : candidateHost.startsWith('localhost') || candidateHost.startsWith('127.0.0.1')
-        ? 'http'
-        : 'https';
-    return `${proto}://${candidateHost}`;
-  }
-
-  return req.nextUrl.origin;
-}
-
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   if (!isDatabaseConfigured()) {
@@ -59,8 +32,19 @@ export async function GET(
     );
   }
 
-  const requestOrigin = resolveRequestOrigin(req);
-  const qrUrl = resolveBookingQrUrl(booking.id, requestOrigin);
+  let qrUrl: string;
+  try {
+    qrUrl = resolveBookingQrUrl(booking.id);
+  } catch {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'La configuration APP_URL est invalide. Contactez le gérant.',
+      },
+      { status: 503 }
+    );
+  }
+
   const pdfBytes = await generateBookingPdf(booking, qrUrl);
 
   const safeRef = booking.reference.replace(/[^A-Z0-9-]/g, '');

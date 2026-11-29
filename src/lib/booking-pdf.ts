@@ -24,32 +24,33 @@ export function normalizeWinAnsiText(value: string): string {
   return normalized;
 }
 
-export function resolveBookingQrUrl(
-  bookingId: string,
-  preferredOrigin?: string
+export function resolveAppOrigin(
+  rawOrigin: string | undefined = process.env.APP_URL
 ): string {
-  const candidates = [
-    preferredOrigin,
-    process.env.APP_URL,
-    process.env.BETTER_AUTH_URL,
-    'http://localhost:3000',
-  ];
-
-  for (const candidate of candidates) {
-    if (!candidate) continue;
-    const trimmed = candidate.trim();
-    if (!trimmed || trimmed === 'MY_APP_URL') continue;
-    try {
-      const parsed = new URL(trimmed);
-      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-        return `${parsed.origin}/reservation/${bookingId}`;
-      }
-    } catch {
-      // Try next candidate
-    }
+  const trimmed = rawOrigin?.trim();
+  if (!trimmed || trimmed === 'MY_APP_URL') {
+    throw new Error('APP_URL is not configured.');
   }
 
-  return `http://localhost:3000/reservation/${bookingId}`;
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error('APP_URL must be an absolute http(s) URL.');
+  }
+
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('APP_URL must use http or https.');
+  }
+
+  return parsed.origin;
+}
+
+export function resolveBookingQrUrl(
+  bookingId: string,
+  configuredOrigin: string | undefined = process.env.APP_URL
+): string {
+  return `${resolveAppOrigin(configuredOrigin)}/reservation/${bookingId}`;
 }
 
 export async function generateBookingQrPng(qrPayload: string): Promise<Uint8Array> {

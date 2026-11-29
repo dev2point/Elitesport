@@ -37,10 +37,10 @@ sql/              migrations SQL à exécuter à la main dans Supabase
 
 1. **Anti-double réservation au niveau base de données.** La contrainte `bookings_no_overlap` (`EXCLUDE USING gist` sur `tstzrange(starts_at, ends_at)`, limitée aux statuts `pending` et `confirmed`) est la source de vérité. Ne jamais la remplacer par une simple vérification applicative. En cas de violation (code Postgres `23P01`), renvoyer un message clair à l'utilisateur.
 2. **Fuseau horaire.** Le Bénin est en UTC+1 toute l'année, sans heure d'été. Stocker en `timestamptz`, construire les créneaux avec l'offset `+01:00`, afficher en `Africa/Porto-Novo`. Ne jamais utiliser le fuseau du serveur (Vercel est en UTC).
-3. **Créneaux de 1 heure, 24 par jour** (00h à 23h). Un créneau de 23h–0h finit le lendemain : toujours raisonner avec des dates complètes, jamais avec des heures seules.
+3. **Créneaux de 60 ou 90 minutes**, avec des départs aux heures et aux demi-heures (00h à 23h30). Un créneau de 23h30–01h00 finit le lendemain : toujours raisonner avec des dates complètes, jamais avec des heures seules.
 4. **Expiration sans cron.** Les réservations `pending` dont `expires_at` est dépassé sont annulées au début de chaque lecture ou création (`expireStale()`). Garder ce mécanisme.
 5. **Statuts** : `pending` (bloqué 15 min, en attente de paiement), `confirmed`, `cancelled`, `completed`. Source : `online` ou `manual` (saisie par le gérant).
-6. **Tarifs** centralisés dans `src/lib/pricing.ts` (paiement plein : 25 000 FCFA par heure, 24h/24, pas d'acompte). Ne pas dupliquer de montants ailleurs. Montants en entiers FCFA, sans décimales.
+6. **Tarifs** centralisés dans `src/lib/pricing.ts` (paiement plein : 25 000 FCFA par heure, soit 37 500 FCFA pour 90 minutes, 24h/24, pas d'acompte). Ne pas dupliquer de montants ailleurs. Montants en entiers FCFA, sans décimales.
 7. **Téléphones** : accepter les formats béninois (8 chiffres ancien format, 10 chiffres avec le préfixe `01`, avec ou sans `+229`).
 
 ## Sécurité

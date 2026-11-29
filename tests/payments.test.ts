@@ -104,6 +104,24 @@ describe('FeexPay webhook HMAC-SHA256 verification', () => {
       })
     ).toBe(false);
   });
+
+  it('returns false when webhook secret is empty', () => {
+    const rawBody = JSON.stringify({ reference: 'tx_12345' });
+    expect(
+      verifyFeexPayWebhookAuthorization({
+        rawBody,
+        headers: new Headers({ authorization: 'Bearer anything' }),
+        secret: '',
+      })
+    ).toBe(false);
+    expect(
+      verifyFeexPayWebhookAuthorization({
+        rawBody,
+        headers: new Headers(),
+        secret: '   ',
+      })
+    ).toBe(false);
+  });
 });
 
 describe('FeexPay reference validation & REST status verification', () => {
@@ -558,6 +576,44 @@ describe('Full-payment-only FeexPay confirmation', () => {
       expect(result.error).toContain('sql/003_payments.sql');
     }
     expect(bookingRow.status).toBe('pending');
+  });
+
+  it('rejects bookingIdHint when verified transaction has no usable booking identifier', async () => {
+    const ctx = createMockDb('pending');
+    let verifyCalls = 0;
+
+    const result = await processVerifiedFeexPayTransaction(
+      { reference: 'feexpay_tx_no_link', bookingIdHint: BOOKING_ID },
+      {
+        db: ctx.db,
+        verifyTransaction: async (reference) => {
+          verifyCalls += 1;
+          return {
+            ok: true as const,
+            transaction: {
+              reference,
+              rawStatus: 'SUCCESSFUL',
+              normalizedStatus: 'SUCCESSFUL' as const,
+              amountFcfa: FULL_PRICE_FCFA,
+              operator: 'MTN BJ',
+              customId: null,
+              orderId: null,
+              callbackInfo: {},
+              reason: null,
+            },
+          };
+        },
+      }
+    );
+
+    expect(verifyCalls).toBe(1);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.code).toBe('REFERENCE_MISMATCH');
+    }
+    expect(ctx.bookingRow.status).toBe('pending');
+    expect(ctx.paymentRows).toHaveLength(0);
+    expect(ctx.getBookingUpdateCount()).toBe(0);
   });
 });
 
