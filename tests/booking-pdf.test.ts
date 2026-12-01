@@ -1,9 +1,12 @@
-import { afterEach, describe, expect, it, mock } from 'bun:test';
+import { afterAll, afterEach, describe, expect, it, mock } from 'bun:test';
 import { NextRequest } from 'next/server';
 import { PDFDocument } from 'pdf-lib';
-import type { BookingDetails } from '@/src/lib/bookings';
+import * as realBookings from '@/src/lib/bookings';
+import * as realDb from '@/src/db';
 import { formatFcfa } from '@/src/lib/pricing';
 import * as realBookingPdf from '@/src/lib/booking-pdf';
+
+type BookingDetails = realBookings.BookingDetails;
 
 const {
   generateBookingPdf,
@@ -41,22 +44,23 @@ const generateBookingPdfMock = mock(
   }
 );
 
+// Bun keeps module mocks across test files; spread the real modules so later
+// suites still see every export.
 mock.module('@/src/lib/bookings', () => ({
+  ...realBookings,
   getBookingById: mock(
     async (_id: string): Promise<BookingDetails | null> => sampleBooking
   ),
 }));
 
 mock.module('@/src/db', () => ({
+  ...realDb,
   isDatabaseConfigured: () => true,
 }));
 
 mock.module('@/src/lib/booking-pdf', () => ({
+  ...realBookingPdf,
   generateBookingPdf: generateBookingPdfMock,
-  generateBookingQrPng,
-  normalizeWinAnsiText,
-  resolveAppOrigin,
-  resolveBookingQrUrl,
 }));
 
 const { GET } = await import('@/app/api/bookings/[id]/pdf/route');
@@ -75,6 +79,12 @@ afterEach(() => {
   }
 
   capturedQrPayload = undefined;
+});
+
+afterAll(() => {
+  mock.module('@/src/db', () => ({ ...realDb }));
+  mock.module('@/src/lib/bookings', () => ({ ...realBookings }));
+  mock.module('@/src/lib/booking-pdf', () => ({ ...realBookingPdf }));
 });
 
 describe('resolveAppOrigin', () => {

@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, mock } from 'bun:test';
+import { afterAll, afterEach, describe, expect, it, mock } from 'bun:test';
 import { NextRequest } from 'next/server';
+import * as realPayments from '@/src/lib/payments';
 
 const processVerifiedFeexPayTransactionMock = mock(async () => ({
   ok: true as const,
@@ -13,6 +14,7 @@ const processVerifiedFeexPayTransactionMock = mock(async () => ({
 }));
 
 mock.module('@/src/lib/payments', () => ({
+  ...realPayments,
   processVerifiedFeexPayTransaction: processVerifiedFeexPayTransactionMock,
 }));
 
@@ -27,6 +29,10 @@ afterEach(() => {
   } else {
     process.env.FEEXPAY_WEBHOOK_SECRET = ORIGINAL_WEBHOOK_SECRET;
   }
+});
+
+afterAll(() => {
+  mock.module('@/src/lib/payments', () => ({ ...realPayments }));
 });
 
 describe('POST /api/webhooks/payment', () => {
