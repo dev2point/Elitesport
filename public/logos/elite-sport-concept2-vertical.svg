@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 230" role="img" aria-labelledby="c2-v-title c2-v-desc">
+  <title id="c2-v-title">Élite Sport Godomey — Logo Vertical Blason Nocturne</title>
+  <desc id="c2-v-desc">Blason vertical avec couronne orange et typographie statutaire ÉLITE SPORT.</desc>
+  <defs>
+    <style>
+      .shield { fill: #123D2B; }
+      .shield-inner { fill: none; stroke: #32CD75; stroke-width: 2.2; opacity: 0.75; }
+      .crown { fill: #e8590c; }
+      .pitch { fill: none; stroke: #F8FAF7; stroke-width: 3.2; stroke-linecap: round; }
+      .center-dot { fill: #32CD75; }
+      .brand-elite {
+        font-family: 'Montserrat', 'Plus Jakarta Sans', 'Arial Black', sans-serif;
+        font-size: 36px;
+        font-weight: 800;
+        letter-spacing: 3px;
+        fill: #123D2B;
+        text-anchor: middle;
+      }
+      .brand-sport {
+        font-family: 'Montserrat', 'Plus Jakarta Sans', sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 7px;
+        fill: #e8590c;
+        text-anchor: middle;
+      }
+      .brand-loc {
+        font-family: 'Manrope', system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        fill: #3c4a41;
+        text-anchor: middle;
+      }
+    </style>
+  </defs>
+  <g id="icon" transform="translate(76, 8)">
+    <path class="crown" d="M32 20 L39 7 L47 16 L54 4 L61 16 L69 7 L76 20 Z" />
+    <path class="shield" d="M18 25 H90 V62 C90 88 54 108 54 108 C54 108 18 88 18 62 Z" />
+    <path class="shield-inner" d="M24 31 H84 V61 C84 82 54 99 54 99 C54 99 24 82 24 61 Z" />
+    <line class="pitch" x1="25" y1="59" x2="83" y2="59" />
+    <circle class="pitch" cx="54" cy="59" r="13" />
+    <circle class="center-dot" cx="54" cy="59" r="4.5" />
+    <path class="pitch" d="M41 31 V40 H67 V31" />
+  </g>
+  <g id="wordmark">
+    <text x="130" y="156" class="brand-elite">ÉLITE</text>
+    <text x="130" y="180" class="brand-sport">SPORT</text>
+    <text x="130" y="206" class="brand-loc">GODOMEY · COTONOU</text>
+  </g>
+</svg>

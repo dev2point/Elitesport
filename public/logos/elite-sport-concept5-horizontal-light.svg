@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 120" role="img" aria-labelledby="c5-hl-title c5-hl-desc">
+  <title id="c5-hl-title">Élite Sport — Logo Horizontal L'Arène 360 (clair)</title>
+  <desc id="c5-hl-desc">Version claire du logo horizontal Élite Sport pour fonds foncés.</desc>
+  <defs>
+    <style>
+      .arena-outer { fill: #F8FAF7; }
+      .arena-ring { fill: none; stroke: #123D2B; stroke-width: 4; }
+      .arena-arc { fill: none; stroke: #32CD75; stroke-width: 5; stroke-linecap: round; }
+      .hex-core { fill: #e8590c; }
+      .word-elite {
+        font-family: 'Plus Jakarta Sans', 'Manrope', system-ui, sans-serif;
+        font-size: 38px;
+        font-weight: 800;
+        letter-spacing: -1px;
+        fill: #F8FAF7;
+      }
+      .word-sport {
+        font-family: 'Plus Jakarta Sans', 'Manrope', system-ui, sans-serif;
+        font-size: 38px;
+        font-weight: 500;
+        letter-spacing: -0.5px;
+        fill: #32CD75;
+      }
+      .pill-bg { fill: #e8590c; }
+      .pill-text {
+        font-family: 'Manrope', system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        fill: #ffffff;
+      }
+      .loc-text {
+        font-family: 'Manrope', system-ui, sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        fill: #d6dfd8;
+      }
+    </style>
+  </defs>
+  <g id="icon" transform="translate(10, 10)">
+    <circle class="arena-outer" cx="50" cy="50" r="48" />
+    <rect class="arena-ring" x="18" y="27" width="64" height="46" rx="23" />
+    <line class="arena-ring" x1="50" y1="27" x2="50" y2="73" />
+    <circle class="arena-arc" cx="50" cy="50" r="12" />
+    <polygon class="hex-core" points="50,43 56,46.5 56,53.5 50,57 44,53.5 44,46.5" />
+  </g>
+  <g id="wordmark" transform="translate(124, 0)">
+    <text x="0" y="58"><tspan class="word-elite">Élite</tspan><tspan class="word-sport">Sport</tspan></text>
+    <rect class="pill-bg" x="0" y="71" width="54" height="20" rx="10" />
+    <text x="27" y="85" text-anchor="middle" class="pill-text">24/24</text>
+    <text x="64" y="85" class="loc-text">GODOMEY · COTONOU</text>
+  </g>
+</svg>

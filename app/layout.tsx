@@ -20,13 +20,13 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: 'TERRAIN — Réserve ton terrain de football au Bénin',
+  title: 'Élite Sport — Réserve ton terrain de football au Bénin',
   description:
     'Trouve et réserve les meilleurs terrains de football à Cotonou et au Bénin. Choisis ton créneau, invite ton équipe et profite du jeu.',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'TERRAIN',
+    title: 'Élite Sport',
   },
   icons: {
     icon: [
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   openGraph: {
-    title: 'TERRAIN — Réserve ton terrain de football au Bénin',
+    title: 'Élite Sport — Réserve ton terrain de football au Bénin',
     description:
       'Trouve et réserve les meilleurs terrains de football à Cotonou et au Bénin. Choisis ton créneau, invite ton équipe et profite du jeu.',
     type: 'website',
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary',
-    title: 'TERRAIN — Bénin',
+    title: 'Élite Sport — Bénin',
     description:
       'Trouve et réserve les meilleurs terrains de football à Cotonou et au Bénin.',
   },

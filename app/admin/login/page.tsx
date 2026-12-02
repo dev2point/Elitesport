@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
@@ -18,13 +19,16 @@ export default async function AdminLoginPage() {
 
       <header className="bg-[#1f5d3a] text-[#f8f7f2] border-b border-[#16231b]/15">
         <div className="max-w-xl mx-auto px-3.5 sm:px-4 py-3.5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-none truncate">
-              Élite Sport Godomey
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[#f8f7f2]/90 truncate">
-              Espace gérant · Connexion sécurisée
-            </p>
+          <div className="min-w-0 flex items-center gap-3">
+            <Image src="/logos/elite-sport-concept5-icon.svg" alt="" aria-hidden width={40} height={40} className="h-10 w-10 shrink-0" />
+            <div className="min-w-0">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-none truncate">
+                Élite Sport
+              </h1>
+              <p className="mt-1 text-xs sm:text-sm text-[#f8f7f2]/90 truncate">
+                Espace gérant · Connexion sécurisée
+              </p>
+            </div>
           </div>
 
           <Link

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="c4-icon-title c4-icon-desc">
+  <title id="c4-icon-title">Élite Sport — Icône L'Étoile du Pitch</title>
+  <desc id="c4-icon-desc">Trois bandes inclinées vertes formant les sillons de la pelouse autour d'une étoile orange de performance.</desc>
+  <defs>
+    <style>
+      .stripe-dark { fill: #123D2B; }
+      .stripe-mid { fill: #1f5d3a; }
+      .stripe-bright { fill: #32CD75; }
+      .star-orange { fill: #e8590c; }
+    </style>
+  </defs>
+  <g id="icon">
+    <!-- Trois bandes de pelouse inclinées à 18° -->
+    <polygon class="stripe-dark" points="28,96 46,24 62,24 44,96" />
+    <polygon class="stripe-mid" points="48,96 66,24 82,24 64,96" />
+    <polygon class="stripe-bright" points="68,96 86,24 100,24 82,96" />
+    <!-- Étoile de l'excellence en découpe au premier plan -->
+    <path class="star-orange" d="M88 12 L93 27 L108 32 L93 37 L88 52 L83 37 L68 32 L83 27 Z" />
+  </g>
+</svg>

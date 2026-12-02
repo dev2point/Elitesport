@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 120" role="img" aria-labelledby="c3-h-title c3-h-desc">
+  <title id="c3-h-title">Élite Sport — Logo Horizontal Monogramme ES</title>
+  <desc id="c3-h-desc">Monogramme ES en traits architecturaux accompagné du logotype Élite Sport en typographie tech contemporaine.</desc>
+  <defs>
+    <style>
+      .badge { fill: #17231D; }
+      .letter-e { fill: none; stroke: #F8FAF7; stroke-width: 7.5; stroke-linecap: round; stroke-linejoin: round; }
+      .letter-s { fill: none; stroke: #32CD75; stroke-width: 7.5; stroke-linecap: round; stroke-linejoin: round; }
+      .accent-acute { fill: #e8590c; }
+      .wordmark-main {
+        font-family: 'Space Grotesk', 'Plus Jakarta Sans', 'Helvetica Neue', sans-serif;
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        fill: #17231D;
+      }
+      .wordmark-light { font-weight: 500; fill: #1f5d3a; }
+      .tagline {
+        font-family: 'Space Grotesk', 'Manrope', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 3px;
+        fill: #5a665d;
+      }
+    </style>
+  </defs>
+  <g id="icon" transform="translate(10, 10)">
+    <rect class="badge" x="0" y="0" width="100" height="100" rx="24" />
+    <polygon class="accent-acute" points="28,15 45,15 38,24 23,24" />
+    <path class="letter-e" d="M45 32 H23 V74 H45" />
+    <line class="letter-e" x1="23" y1="53" x2="41" y2="53" />
+    <path class="letter-s" d="M78 38 C78 30 56 30 56 41 C56 52 78 52 78 64 C78 76 56 76 56 67" />
+    <circle class="accent-acute" cx="51" cy="53" r="3.5" />
+  </g>
+  <g id="wordmark" transform="translate(130, 0)">
+    <text x="0" y="58" class="wordmark-main">Élite <tspan class="wordmark-light">Sport</tspan></text>
+    <text x="2" y="82" class="tagline">FOOTBALL · GODOMEY</text>
+  </g>
+</svg>

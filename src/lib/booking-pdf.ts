@@ -160,7 +160,7 @@ export async function generateBookingPdf(
   const margin = 24;
   const contentWidth = PAGE_WIDTH - margin * 2;
 
-  page.drawText('ELITE SPORT GODOMEY', {
+  page.drawText('ELITE SPORT', {
     x: margin,
     y: PAGE_HEIGHT - 30,
     size: 11,

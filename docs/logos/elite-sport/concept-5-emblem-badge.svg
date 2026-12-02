@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 160" role="img" aria-labelledby="title desc">
+  <title id="title">Élite Sport - Concept Emblème</title>
+  <desc id="desc">Emblème circulaire type badge sportif avec marquage terrain et typographie condensée.</desc>
+  <defs>
+    <style>
+      .ink { fill: #16231B; }
+      .pitch { fill: #1F5D3A; }
+      .line { stroke: #E8590C; }
+      .chalk { fill: #F8F7F2; }
+      .wordmark { font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif; font-weight: 800; letter-spacing: 2px; }
+      .sub { font-family: 'Barlow', 'Arial Narrow', Arial, sans-serif; font-weight: 700; letter-spacing: 3px; }
+    </style>
+  </defs>
+
+  <g id="symbol" transform="translate(24,12)">
+    <circle cx="68" cy="68" r="64" class="pitch"/>
+    <circle cx="68" cy="68" r="54" fill="none" stroke="#F8F7F2" stroke-width="4"/>
+    <circle cx="68" cy="68" r="46" fill="none" class="line" stroke-width="3"/>
+    <path d="M68 22v92M22 68h92" stroke="#F8F7F2" stroke-width="3" opacity="0.45"/>
+    <circle cx="68" cy="68" r="16" fill="none" stroke="#F8F7F2" stroke-width="3" opacity="0.45"/>
+    <text x="68" y="61" text-anchor="middle" class="wordmark chalk" font-size="30">ÉLITE</text>
+    <text x="68" y="88" text-anchor="middle" class="wordmark" font-size="30" fill="#E8590C">SPORT</text>
+  </g>
+
+  <g id="text" transform="translate(176,88)">
+    <text class="wordmark ink" font-size="58">ÉLITE <tspan class="pitch">SPORT</tspan></text>
+    <text class="sub ink" x="2" y="30" font-size="13" opacity="0.78">GODOMEY • COTONOU • BÉNIN</text>
+  </g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 140" role="img" aria-labelledby="title desc">
+  <title id="title">Élite Sport - Concept Terrain 24/7</title>
+  <desc id="desc">Icône abstraite de terrain avec indicateur 24/7 et typographie sportive.</desc>
+  <defs>
+    <style>
+      .ink { fill: #16231B; }
+      .pitch { fill: #1F5D3A; }
+      .line { fill: #E8590C; }
+      .chalk { stroke: #F8F7F2; }
+      .wordmark { font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif; font-weight: 800; letter-spacing: 1px; }
+      .sub { font-family: 'Barlow', 'Arial Narrow', Arial, sans-serif; font-weight: 700; letter-spacing: 2px; }
+    </style>
+  </defs>
+
+  <g id="symbol" transform="translate(18,14)">
+    <rect x="0" y="0" width="124" height="112" rx="18" class="pitch"/>
+    <rect x="10" y="10" width="104" height="92" rx="12" fill="none" class="chalk" stroke-width="4"/>
+    <path d="M62 10v92M10 56h104" fill="none" class="chalk" stroke-width="4"/>
+    <circle cx="62" cy="56" r="18" fill="none" class="chalk" stroke-width="4"/>
+    <circle cx="62" cy="56" r="4" class="line"/>
+    <rect x="78" y="74" width="40" height="28" rx="8" fill="#E8590C"/>
+    <text x="98" y="93" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, Impact, sans-serif" font-size="20" font-weight="800" fill="#F8F7F2">24/7</text>
+  </g>
+
+  <g id="text" transform="translate(164,84)">
+    <text class="wordmark ink" font-size="64">ÉLITE <tspan class="pitch">SPORT</tspan></text>
+    <text class="sub" x="2" y="30" font-size="14" fill="#3C4A41">RÉSERVE TON TERRAIN</text>
+  </g>
+</svg>

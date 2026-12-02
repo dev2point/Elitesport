@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 140" role="img" aria-labelledby="title desc">
+  <title id="title">Élite Sport - Concept Impact Éclair</title>
+  <desc id="desc">Ballon stylisé frappé par un éclair orange, évoquant énergie et performance.</desc>
+  <defs>
+    <style>
+      .ink { fill: #16231B; }
+      .pitch { fill: #1F5D3A; }
+      .line { fill: #E8590C; }
+      .wordmark { font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif; font-weight: 800; letter-spacing: 1px; }
+      .sub { font-family: 'Barlow', 'Arial Narrow', Arial, sans-serif; font-weight: 700; letter-spacing: 2px; }
+    </style>
+  </defs>
+
+  <g id="symbol" transform="translate(24,14)">
+    <circle cx="56" cy="56" r="52" class="pitch"/>
+    <circle cx="56" cy="56" r="44" fill="none" stroke="#F8F7F2" stroke-width="4" opacity="0.95"/>
+    <path d="M56 12v88M12 56h88" stroke="#F8F7F2" stroke-width="3.5" opacity="0.35"/>
+    <circle cx="56" cy="56" r="18" fill="none" stroke="#F8F7F2" stroke-width="3.5" opacity="0.35"/>
+    <path d="M72 18 54 55h16L46 96l18-34H50l22-44Z" class="line"/>
+  </g>
+
+  <g id="text" transform="translate(152,84)">
+    <text class="wordmark ink" font-size="64">ÉLITE <tspan class="pitch">SPORT</tspan></text>
+    <text class="sub" x="2" y="30" font-size="14" fill="#3C4A41">ÉNERGIE • PERFORMANCE</text>
+  </g>
+</svg>

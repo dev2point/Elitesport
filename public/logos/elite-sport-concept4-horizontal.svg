@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 120" role="img" aria-labelledby="c4-h-title c4-h-desc">
+  <title id="c4-h-title">Élite Sport — Logo Horizontal L'Étoile du Pitch</title>
+  <desc id="c4-h-desc">Bandes de pelouse dynamiques avec étoile orange et typographie italique sportive ÉLITE SPORT.</desc>
+  <defs>
+    <style>
+      .stripe-dark { fill: #123D2B; }
+      .stripe-mid { fill: #1f5d3a; }
+      .stripe-bright { fill: #32CD75; }
+      .star-orange { fill: #e8590c; }
+      .sport-italic {
+        font-family: 'Barlow Condensed', 'Impact', 'Arial Narrow', sans-serif;
+        font-size: 52px;
+        font-weight: 800;
+        font-style: italic;
+        letter-spacing: 1px;
+        fill: #123D2B;
+      }
+      .sport-highlight { fill: #e8590c; }
+      .sub-italic {
+        font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        font-style: italic;
+        letter-spacing: 3.5px;
+        fill: #3c4a41;
+      }
+    </style>
+  </defs>
+  <g id="icon" transform="translate(8, 8)">
+    <polygon class="stripe-dark" points="18,90 36,18 52,18 34,90" />
+    <polygon class="stripe-mid" points="38,90 56,18 72,18 54,90" />
+    <polygon class="stripe-bright" points="58,90 76,18 90,18 72,90" />
+    <path class="star-orange" d="M80 8 L85 22 L99 27 L85 32 L80 46 L75 32 L61 27 L75 22 Z" />
+  </g>
+  <g id="wordmark" transform="translate(124, 0)">
+    <text x="0" y="66" class="sport-italic">ÉLITE <tspan class="sport-highlight">SPORT</tspan></text>
+    <text x="6" y="88" class="sub-italic">TERRAIN SYNTHÉTIQUE · GODOMEY</text>
+  </g>
+</svg>

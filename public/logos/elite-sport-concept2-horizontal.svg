@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 120" role="img" aria-labelledby="c2-h-title c2-h-desc">
+  <title id="c2-h-title">Élite Sport Godomey — Logo Horizontal Blason Nocturne</title>
+  <desc id="c2-h-desc">Blason de club sportif avec couronne orange et nom ÉLITE SPORT en caractères géométriques larges.</desc>
+  <defs>
+    <style>
+      .shield { fill: #123D2B; }
+      .shield-inner { fill: none; stroke: #32CD75; stroke-width: 2.2; opacity: 0.75; }
+      .crown { fill: #e8590c; }
+      .pitch { fill: none; stroke: #F8FAF7; stroke-width: 3.2; stroke-linecap: round; }
+      .center-dot { fill: #32CD75; }
+      .brand-elite {
+        font-family: 'Montserrat', 'Plus Jakarta Sans', 'Arial Black', sans-serif;
+        font-size: 36px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        fill: #123D2B;
+      }
+      .brand-sport {
+        font-family: 'Montserrat', 'Plus Jakarta Sans', sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 6px;
+        fill: #e8590c;
+      }
+      .brand-loc {
+        font-family: 'Manrope', system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        fill: #3c4a41;
+      }
+    </style>
+  </defs>
+  <g id="icon" transform="translate(8, 4)">
+    <path class="crown" d="M32 20 L39 7 L47 16 L54 4 L61 16 L69 7 L76 20 Z" />
+    <path class="shield" d="M18 25 H90 V62 C90 88 54 108 54 108 C54 108 18 88 18 62 Z" />
+    <path class="shield-inner" d="M24 31 H84 V61 C84 82 54 99 54 99 C54 99 24 82 24 61 Z" />
+    <line class="pitch" x1="25" y1="59" x2="83" y2="59" />
+    <circle class="pitch" cx="54" cy="59" r="13" />
+    <circle class="center-dot" cx="54" cy="59" r="4.5" />
+    <path class="pitch" d="M41 31 V40 H67 V31" />
+  </g>
+  <g id="wordmark" transform="translate(118, 0)">
+    <text x="0" y="53" class="brand-elite">ÉLITE</text>
+    <text x="2" y="75" class="brand-sport">SPORT</text>
+    <line x1="0" y1="86" x2="210" y2="86" stroke="#e2e1da" stroke-width="1.5" />
+    <text x="0" y="102" class="brand-loc">ARÈNE SYNTHÉTIQUE · GODOMEY</text>
+  </g>
+</svg>

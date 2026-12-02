@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220" role="img" aria-labelledby="c1-v-title c1-v-desc">
+  <title id="c1-v-title">Élite Sport Godomey — Logo Vertical L'Élan du Terrain</title>
+  <desc id="c1-v-desc">Version verticale centrée du logo L'Élan du Terrain pour réseaux sociaux et profils.</desc>
+  <defs>
+    <style>
+      .bg { fill: #123D2B; }
+      .pitch-line { fill: none; stroke: #F8FAF7; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.92; }
+      .accent-green { fill: none; stroke: #32CD75; stroke-width: 5; stroke-linecap: round; }
+      .accent-orange { fill: #e8590c; }
+      .title-main {
+        font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif;
+        font-size: 44px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        fill: #17231D;
+        text-anchor: middle;
+      }
+      .title-accent { fill: #123D2B; }
+      .subtitle {
+        font-family: 'Plus Jakarta Sans', 'Manrope', system-ui, sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 4px;
+        fill: #e8590c;
+        text-anchor: middle;
+      }
+    </style>
+  </defs>
+  <g id="icon" transform="translate(80, 14)">
+    <rect class="bg" x="0" y="0" width="100" height="100" rx="22" />
+    <rect class="pitch-line" x="14" y="14" width="72" height="72" rx="12" />
+    <line class="pitch-line" x1="14" y1="50" x2="32" y2="50" />
+    <line class="pitch-line" x1="68" y1="50" x2="86" y2="50" />
+    <circle class="accent-green" cx="50" cy="50" r="16" />
+    <path class="accent-orange" d="M36 63 L53 32 L64 39 L56 42 L46 66 Z" />
+    <polygon class="accent-orange" points="57,25 68,43 47,38" />
+  </g>
+  <g id="wordmark">
+    <text x="130" y="164" class="title-main">ÉLITE <tspan class="title-accent">SPORT</tspan></text>
+    <text x="130" y="190" class="subtitle">GODOMEY · 24H/24</text>
+  </g>
+</svg>

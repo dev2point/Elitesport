@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 120" role="img" aria-labelledby="c1-h-title c1-h-desc">
+  <title id="c1-h-title">Élite Sport Godomey — Logo Horizontal L'Élan du Terrain</title>
+  <desc id="c1-h-desc">Icône terrain avec flèche ascendante orange suivie du nom ÉLITE SPORT en typographie condensée sportive.</desc>
+  <defs>
+    <style>
+      .bg { fill: #123D2B; }
+      .pitch-line { fill: none; stroke: #F8FAF7; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.92; }
+      .accent-green { fill: none; stroke: #32CD75; stroke-width: 5; stroke-linecap: round; }
+      .accent-orange { fill: #e8590c; }
+      .title-main {
+        font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif;
+        font-size: 48px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        fill: #17231D;
+      }
+      .title-accent { fill: #123D2B; }
+      .subtitle {
+        font-family: 'Plus Jakarta Sans', 'Manrope', system-ui, sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 4.5px;
+        fill: #e8590c;
+      }
+    </style>
+  </defs>
+  <g id="icon" transform="translate(10, 10)">
+    <rect class="bg" x="0" y="0" width="100" height="100" rx="22" />
+    <rect class="pitch-line" x="14" y="14" width="72" height="72" rx="12" />
+    <line class="pitch-line" x1="14" y1="50" x2="32" y2="50" />
+    <line class="pitch-line" x1="68" y1="50" x2="86" y2="50" />
+    <circle class="accent-green" cx="50" cy="50" r="16" />
+    <path class="accent-orange" d="M36 63 L53 32 L64 39 L56 42 L46 66 Z" />
+    <polygon class="accent-orange" points="57,25 68,43 47,38" />
+  </g>
+  <g id="wordmark" transform="translate(130, 0)">
+    <text x="0" y="64" class="title-main">ÉLITE <tspan class="title-accent">SPORT</tspan></text>
+    <rect x="0" y="75" width="46" height="3.5" rx="1.75" fill="#32CD75" />
+    <text x="56" y="81" class="subtitle">GODOMEY · 24H/24</text>
+  </g>
+</svg>

@@ -18,9 +18,6 @@ export function LegalFooter() {
           <div className="space-y-2.5">
             <div className="flex items-center gap-2.5">
               <BrandLogo variant="solid" size="sm" />
-              <span className="text-xs font-semibold text-text-secondary">
-                · Élite Sport Godomey
-              </span>
             </div>
             <p className="flex items-center gap-2 text-sm text-text-secondary">
               <MapPin className="h-4 w-4 shrink-0 text-line-strong" aria-hidden="true" />

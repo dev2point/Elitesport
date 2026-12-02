@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" role="img" aria-labelledby="title desc">
+  <title id="title">Élite Sport - Concept Monogramme ES</title>
+  <desc id="desc">Monogramme ES construit avec des lignes de terrain et un accent orange.</desc>
+  <defs>
+    <style>
+      .ink { fill: #16231B; }
+      .pitch { fill: #1F5D3A; }
+      .line { stroke: #E8590C; }
+      .wordmark { font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif; font-weight: 800; letter-spacing: 1px; }
+      .sub { font-family: 'Barlow', 'Arial Narrow', Arial, sans-serif; font-weight: 600; letter-spacing: 2.5px; }
+    </style>
+  </defs>
+
+  <g id="symbol" transform="translate(24,16)">
+    <rect x="0" y="0" width="108" height="108" rx="24" class="pitch"/>
+    <g fill="none" stroke="#F8F7F2" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter">
+      <path d="M30 30h30M30 54h24M30 78h30" />
+      <path d="M66 30h18v18c0 6-4 10-10 10h-8v20" />
+    </g>
+    <path d="M24 54h60" class="line" stroke-width="6" stroke-linecap="round"/>
+  </g>
+
+  <g id="text" transform="translate(156,84)">
+    <text class="wordmark ink" font-size="64">ÉLITE <tspan class="pitch">SPORT</tspan></text>
+    <text class="sub" x="2" y="30" font-size="14" fill="#3C4A41">TERRAIN DE FOOTBALL • 24H/24</text>
+  </g>
+</svg>

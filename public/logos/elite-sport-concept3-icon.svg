@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="c3-icon-title c3-icon-desc">
+  <title id="c3-icon-title">Élite Sport — Icône Monogramme ES</title>
+  <desc id="c3-icon-desc">Monogramme géométrique ES évoquant les lignes d'un terrain de football avec accent aigu orange et point central vert.</desc>
+  <defs>
+    <style>
+      .badge { fill: #17231D; }
+      .letter-e { fill: none; stroke: #F8FAF7; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+      .letter-s { fill: none; stroke: #32CD75; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+      .accent-acute { fill: #e8590c; }
+    </style>
+  </defs>
+  <g id="icon">
+    <rect class="badge" x="6" y="6" width="108" height="108" rx="28" />
+    <!-- Accent aigu dynamique du É -->
+    <polygon class="accent-acute" points="33,19 52,19 44,29 28,29" />
+    <!-- Lettre E tracée en ligne de touche -->
+    <path class="letter-e" d="M52 38 H28 V86 H52" />
+    <line class="letter-e" x1="28" y1="62" x2="48" y2="62" />
+    <!-- Lettre S tracée en courbe de terrain -->
+    <path class="letter-s" d="M92 44 C92 36 66 36 66 48 C66 60 92 60 92 74 C92 88 66 88 66 78" />
+    <!-- Point de coup d'envoi -->
+    <circle class="accent-acute" cx="60" cy="62" r="4" />
+  </g>
+</svg>

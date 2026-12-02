@@ -13,7 +13,7 @@ import { getPortoNovoDateStr, getUpcoming7Days } from '@/src/lib/timezone';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'TERRAIN — Réserve ton terrain de football au Bénin',
+  title: 'Élite Sport — Réserve ton terrain de football au Bénin',
   description:
     'Trouve et réserve les meilleurs terrains de football à Cotonou et au Bénin. Choisis ton créneau, invite ton équipe et profite du jeu.',
 };

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="c2-icon-title c2-icon-desc">
+  <title id="c2-icon-title">Élite Sport — Icône Blason Nocturne</title>
+  <desc id="c2-icon-desc">Écusson sportif vert profond couronné de trois pointes orange et centré sur un terrain nocturne lumineux.</desc>
+  <defs>
+    <style>
+      .shield { fill: #123D2B; stroke: #F8FAF7; stroke-width: 3; }
+      .shield-inner { fill: none; stroke: #32CD75; stroke-width: 2.5; opacity: 0.7; }
+      .crown { fill: #e8590c; }
+      .pitch { fill: none; stroke: #F8FAF7; stroke-width: 3.5; stroke-linecap: round; }
+      .center-dot { fill: #32CD75; }
+    </style>
+  </defs>
+  <g id="icon">
+    <path class="crown" d="M36 22 L44 8 L53 18 L60 5 L67 18 L76 8 L84 22 Z" />
+    <path class="shield" d="M22 28 H98 V66 C98 92 60 112 60 112 C60 112 22 92 22 66 Z" />
+    <path class="shield-inner" d="M29 34 H91 V65 C91 86 60 103 60 103 C60 103 29 86 29 65 Z" />
+    <line class="pitch" x1="30" y1="62" x2="90" y2="62" />
+    <circle class="pitch" cx="60" cy="62" r="14" />
+    <circle class="center-dot" cx="60" cy="62" r="5" />
+    <path class="pitch" d="M46 34 V43 H74 V34" />
+  </g>
+</svg>

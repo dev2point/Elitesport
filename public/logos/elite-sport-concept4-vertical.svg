@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220" role="img" aria-labelledby="c4-v-title c4-v-desc">
+  <title id="c4-v-title">Élite Sport — Logo Vertical L'Étoile du Pitch</title>
+  <desc id="c4-v-desc">Version verticale dynamique avec bandes de pelouse, étoile orange et texte italique sportif.</desc>
+  <defs>
+    <style>
+      .stripe-dark { fill: #123D2B; }
+      .stripe-mid { fill: #1f5d3a; }
+      .stripe-bright { fill: #32CD75; }
+      .star-orange { fill: #e8590c; }
+      .sport-italic {
+        font-family: 'Barlow Condensed', 'Impact', 'Arial Narrow', sans-serif;
+        font-size: 46px;
+        font-weight: 800;
+        font-style: italic;
+        letter-spacing: 1px;
+        fill: #123D2B;
+        text-anchor: middle;
+      }
+      .sport-highlight { fill: #e8590c; }
+      .sub-italic {
+        font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        font-style: italic;
+        letter-spacing: 3.5px;
+        fill: #3c4a41;
+        text-anchor: middle;
+      }
+    </style>
+  </defs>
+  <g id="icon" transform="translate(76, 10)">
+    <polygon class="stripe-dark" points="18,90 36,18 52,18 34,90" />
+    <polygon class="stripe-mid" points="38,90 56,18 72,18 54,90" />
+    <polygon class="stripe-bright" points="58,90 76,18 90,18 72,90" />
+    <path class="star-orange" d="M80 8 L85 22 L99 27 L85 32 L80 46 L75 32 L61 27 L75 22 Z" />
+  </g>
+  <g id="wordmark">
+    <text x="130" y="160" class="sport-italic">ÉLITE <tspan class="sport-highlight">SPORT</tspan></text>
+    <text x="130" y="186" class="sub-italic">GODOMEY · 24H/24</text>
+  </g>
+</svg>

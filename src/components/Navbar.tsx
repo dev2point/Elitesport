@@ -74,7 +74,7 @@ export function Navbar({ variant = 'solid' }: NavbarProps) {
         {/* Zone 1: Brand mark */}
         <Link
           href="/"
-          aria-label="TERRAIN — Accueil"
+          aria-label="Élite Sport — Accueil"
           onClick={() => setMobileOpen(false)}
           className={`inline-flex min-h-[44px] items-center rounded-sm whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 ${
             isHero
@@ -82,7 +82,7 @@ export function Navbar({ variant = 'solid' }: NavbarProps) {
               : 'focus-visible:outline-[#123D2B]'
           }`}
         >
-          <BrandLogo variant={variant} showWordmark={false} />
+          <BrandLogo variant={variant} showWordmark />
         </Link>
 
         {/* Zone 2: Single-line navigation links */}

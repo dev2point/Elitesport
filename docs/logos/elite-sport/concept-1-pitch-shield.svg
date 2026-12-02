@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" role="img" aria-labelledby="title desc">
+  <title id="title">Élite Sport - Concept Bouclier Terrain</title>
+  <desc id="desc">Logo combinant un bouclier en forme de terrain de football et le nom Élite Sport.</desc>
+  <defs>
+    <style>
+      .ink { fill: #16231B; }
+      .pitch { fill: #1F5D3A; }
+      .line { fill: #E8590C; }
+      .chalk { fill: #F8F7F2; }
+      .wordmark { font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif; font-weight: 800; letter-spacing: 1px; }
+      .sub { font-family: 'Barlow', 'Arial Narrow', Arial, sans-serif; font-weight: 600; letter-spacing: 2.5px; }
+    </style>
+  </defs>
+
+  <g id="symbol" transform="translate(20,18)">
+    <path d="M52 0H0v64c0 28 22 46 52 54 30-8 52-26 52-54V0H52Z" class="pitch"/>
+    <path d="M52 8H8v56c0 23 18 38 44 45 26-7 44-22 44-45V8H52Z" fill="none" stroke="#F8F7F2" stroke-width="4" opacity="0.95"/>
+    <path d="M52 8v101" stroke="#F8F7F2" stroke-width="4" opacity="0.95"/>
+    <circle cx="52" cy="58" r="16" fill="none" stroke="#F8F7F2" stroke-width="4" opacity="0.95"/>
+    <path d="M8 58h88" stroke="#E8590C" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="52" cy="58" r="4.5" class="line"/>
+  </g>
+
+  <g id="text" transform="translate(148,84)">
+    <text class="wordmark ink" font-size="64">
+      <tspan>ÉLITE</tspan>
+      <tspan class="pitch"> SPORT</tspan>
+    </text>
+    <text class="sub" x="2" y="30" font-size="14" fill="#3C4A41">GODOMEY • COTONOU</text>
+  </g>
+</svg>

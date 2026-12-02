@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="c5-icon-title c5-icon-desc">
+  <title id="c5-icon-title">Élite Sport — Icône L'Arène 360</title>
+  <desc id="c5-icon-desc">Icône circulaire minimaliste représentant un stade vu du dessus avec une alvéole centrale de ballon orange.</desc>
+  <defs>
+    <style>
+      .arena-outer { fill: #1f5d3a; }
+      .arena-ring { fill: none; stroke: #F8FAF7; stroke-width: 4.5; }
+      .arena-arc { fill: none; stroke: #32CD75; stroke-width: 5.5; stroke-linecap: round; }
+      .hex-core { fill: #e8590c; }
+    </style>
+  </defs>
+  <g id="icon">
+    <circle class="arena-outer" cx="60" cy="60" r="54" />
+    <rect class="arena-ring" x="24" y="34" width="72" height="52" rx="26" />
+    <line class="arena-ring" x1="60" y1="34" x2="60" y2="86" />
+    <circle class="arena-arc" cx="60" cy="60" r="14" />
+    <polygon class="hex-core" points="60,52 67,56 67,64 60,68 53,64 53,56" />
+  </g>
+</svg>

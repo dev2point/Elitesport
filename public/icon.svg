@@ -1,26 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="terrain-icon-title terrain-icon-desc">
-  <title id="terrain-icon-title">TERRAIN — Logo</title>
-  <desc id="terrain-icon-desc">Emblème géométrique d’un terrain de football vert forêt avec lignes blanches et rond central vert vif.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="c5-icon-title c5-icon-desc">
+  <title id="c5-icon-title">Élite Sport — Icône L'Arène 360</title>
+  <desc id="c5-icon-desc">Icône circulaire minimaliste représentant un stade vu du dessus avec une alvéole centrale de ballon orange.</desc>
   <defs>
     <style>
-      .badge { fill: #123D2B; }
-      .frame { fill: none; stroke: #32CD75; stroke-opacity: 0.25; stroke-width: 2; }
-      .lines { fill: none; stroke: #F8FAF7; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-      .center-ring { fill: none; stroke: #32CD75; stroke-width: 7; }
-      .center-dot { fill: #32CD75; }
+      .arena-outer { fill: #1f5d3a; }
+      .arena-ring { fill: none; stroke: #F8FAF7; stroke-width: 4.5; }
+      .arena-arc { fill: none; stroke: #32CD75; stroke-width: 5.5; stroke-linecap: round; }
+      .hex-core { fill: #e8590c; }
     </style>
   </defs>
-  <rect class="badge" x="4" y="4" width="120" height="120" rx="28" />
-  <rect class="frame" x="9" y="9" width="110" height="110" rx="23" />
-  <g id="pitch-lines">
-    <rect class="lines" x="24" y="24" width="80" height="80" rx="14" />
-    <path class="lines" d="M46 24 V38 H82 V24" />
-    <path class="lines" d="M46 104 V90 H82 V104" />
-    <line class="lines" x1="24" y1="64" x2="46" y2="64" />
-    <line class="lines" x1="82" y1="64" x2="104" y2="64" />
-  </g>
-  <g id="kickoff">
-    <circle class="center-ring" cx="64" cy="64" r="18" />
-    <circle class="center-dot" cx="64" cy="64" r="6.5" />
+  <g id="icon">
+    <circle class="arena-outer" cx="60" cy="60" r="54" />
+    <rect class="arena-ring" x="24" y="34" width="72" height="52" rx="26" />
+    <line class="arena-ring" x1="60" y1="34" x2="60" y2="86" />
+    <circle class="arena-arc" cx="60" cy="60" r="14" />
+    <polygon class="hex-core" points="60,52 67,56 67,64 60,68 53,64 53,56" />
   </g>
 </svg>
