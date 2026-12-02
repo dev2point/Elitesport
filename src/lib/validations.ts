@@ -89,6 +89,16 @@ export const adminSetupSchema = z.object({
     .max(128, 'Mot de passe trop long.'),
 });
 
+export const adminDeleteSchema = z
+  .object({
+    id: z.string().trim().min(1).optional(),
+    email: z.string().trim().email('Adresse e-mail invalide.').toLowerCase().optional(),
+  })
+  .refine(
+    (value) => Boolean(value.id) !== Boolean(value.email),
+    'Fournissez un identifiant ou une adresse e-mail.'
+  );
+
 export const bookingIdSchema = z
   .string()
   .uuid('Identifiant de réservation invalide.');

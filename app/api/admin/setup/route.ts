@@ -4,8 +4,9 @@ import { eq } from 'drizzle-orm';
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb, isDatabaseConfigured } from '@/src/db';
 import { account, user } from '@/src/db/schema';
+import { deleteAdminAccount } from '@/src/lib/admin-admins';
 import { verifySetupToken } from '@/src/lib/admin-auth';
-import { adminSetupSchema } from '@/src/lib/validations';
+import { adminDeleteSchema, adminSetupSchema } from '@/src/lib/validations';
 
 function extractTokenFromRequest(req: NextRequest): string | null {
   const authHeader = req.headers.get('authorization');
@@ -16,7 +17,7 @@ function extractTokenFromRequest(req: NextRequest): string | null {
   return headerToken ? headerToken.trim() : null;
 }
 
-export async function POST(req: NextRequest) {
+function requireSetupToken(req: NextRequest): NextResponse | null {
   const expectedToken = process.env.ADMIN_SETUP_TOKEN;
   if (!expectedToken || expectedToken.trim().length < 16) {
     return NextResponse.json(
@@ -32,6 +33,13 @@ export async function POST(req: NextRequest) {
       { status: 401 }
     );
   }
+
+  return null;
+}
+
+export async function POST(req: NextRequest) {
+  const tokenError = requireSetupToken(req);
+  if (tokenError) return tokenError;
 
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
@@ -62,19 +70,6 @@ export async function POST(req: NextRequest) {
   const db = getDb();
 
   try {
-    const existingAdmin = await db
-      .select({ id: user.id })
-      .from(user)
-      .where(eq(user.role, 'admin'))
-      .limit(1);
-
-    if (existingAdmin.length > 0) {
-      return NextResponse.json(
-        { error: 'Un compte administrateur existe déjà. Configuration verrouillée.' },
-        { status: 409 }
-      );
-    }
-
     const existingEmail = await db
       .select({ id: user.id })
       .from(user)
@@ -94,14 +89,14 @@ export async function POST(req: NextRequest) {
     const now = new Date();
 
     await db.transaction(async (tx) => {
-      const adminRecheck = await tx
+      const emailRecheck = await tx
         .select({ id: user.id })
         .from(user)
-        .where(eq(user.role, 'admin'))
+        .where(eq(user.email, email))
         .limit(1);
 
-      if (adminRecheck.length > 0) {
-        throw new Error('ADMIN_ALREADY_EXISTS');
+      if (emailRecheck.length > 0) {
+        throw new Error('EMAIL_ALREADY_USED');
       }
 
       await tx.insert(user).values({
@@ -138,9 +133,9 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    if (error instanceof Error && error.message === 'ADMIN_ALREADY_EXISTS') {
+    if (error instanceof Error && error.message === 'EMAIL_ALREADY_USED') {
       return NextResponse.json(
-        { error: 'Un compte administrateur existe déjà. Configuration verrouillée.' },
+        { error: 'Cette adresse e-mail est déjà utilisée.' },
         { status: 409 }
       );
     }
@@ -150,4 +145,48 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+export async function DELETE(req: NextRequest) {
+  const tokenError = requireSetupToken(req);
+  if (tokenError) return tokenError;
+
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: 'DATABASE_URL non configuré.' },
+      { status: 503 }
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'Corps JSON invalide.' }, { status: 400 });
+  }
+
+  const parsed = adminDeleteSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error: parsed.error.issues[0]?.message ?? 'Données invalides.',
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      },
+      { status: 400 }
+    );
+  }
+
+  const { id: targetId, email: targetEmail } = parsed.data;
+  const target = targetId !== undefined ? { id: targetId } : { email: targetEmail ?? '' };
+
+  const result = await deleteAdminAccount(target, null);
+
+  if (!result.ok) {
+    return NextResponse.json(
+      { error: result.error },
+      { status: result.code === 'NOT_FOUND' ? 404 : 500 }
+    );
+  }
+
+  return NextResponse.json({ ok: true, deleted: result.deleted });
 }
