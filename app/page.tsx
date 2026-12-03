@@ -5,6 +5,7 @@ import { LandingHero } from '@/src/components/LandingHero';
 import { LandingShowcase } from '@/src/components/LandingShowcase';
 import { LegalFooter } from '@/src/components/LegalFooter';
 import { PriceStrip } from '@/src/components/PriceStrip';
+import { ScrollScrub } from '@/src/components/ScrollScrub';
 import { SkipLink } from '@/src/components/SkipLink';
 import { isDatabaseConfigured } from '@/src/db';
 import { getDaySlots } from '@/src/lib/bookings';
@@ -57,6 +58,7 @@ export default async function HomePage() {
 
       <main id="main">
         <LandingHero days={days} availableTodayCount={availableTodayCount} />
+        <ScrollScrub />
         <LandingShowcase />
         <PriceStrip />
         <BookingSteps />
